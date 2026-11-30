@@ -21,8 +21,10 @@ jobs:
         run: dotnet test tests/Celd.Api.Tests/Celd.Api.Tests.csproj --configuration Release --logger 'trx;LogFileName=celd-tests.trx' --results-directory TestResults
       - name: Install client dependencies
         working-directory: client
-        # Replace with `npm ci` and commit package-lock.json after first approved installation.
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
+      - name: TypeScript static check
+        working-directory: client
+        run: npm run check
       - name: Build TypeScript and React client
         working-directory: client
         run: npm run build
