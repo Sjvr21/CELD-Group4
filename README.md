@@ -7,7 +7,7 @@ The catalog is public; borrowing requires a provisioned account.
 
 **Live site:** https://celd-group4.vercel.app
 
-## Run locally (professor quick start)
+## Run locally 
 
 Local testing uses SQLite. You do **not** need Vercel, PostgreSQL, Docker, or
 helper scripts. Local data is separate from the live website.
