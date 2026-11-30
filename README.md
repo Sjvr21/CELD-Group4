@@ -140,7 +140,7 @@ ASPNETCORE_ENVIRONMENT=Development DOTNET_ENVIRONMENT=Development ./scripts/run-
 # listens at http://127.0.0.1:5050 (local development only)
 ```
 
-**Windows PowerShell:** follow the **Windows quick start** above, including *both* `ASPNETCORE_ENVIRONMENT=Development` and `DOTNET_ENVIRONMENT=Development` in the API terminal. Do not start the HTTP API in `Production` mode: its antiforgery cookie requires HTTPS. Supply `Seed__Student1Password`, `Seed__Student2Password`, and `Seed__StaffPassword` before the **first** seed. The Bash-based `scripts/dev-setup.sh` can be run via Git Bash/WSL. Do not store secret values in tracked settings files. Without seed passwords, the catalog still seeds but the provisioned users are not created. Existing account passwords are **not** overwritten by reseeding.
+**Windows PowerShell:** follow the **Windows quick start** above, including *both* `ASPNETCORE_ENVIRONMENT=Development` and `DOTNET_ENVIRONMENT=Development` in the API terminal. Do not start the HTTP API in `Production` mode: its antiforgery cookie requires HTTPS. Supply `Seed__Student1Password`, `Seed__Student2Password`, and `Seed__StaffPassword` before the **first** seed. The Bash-based `scripts/dev-setup.sh` can be run via Git Bash/WSL. Do not store secret values in tracked settings files. On a brand-new database, **startup fails with a clear missing-configuration error** if any required Student/Staff account lacks its initial seed password; this prevents running an incompletely provisioned system. Existing accounts are preserved and their passwords are not silently reset. Existing account passwords are **not** overwritten by reseeding.
 
 ### 3. Start React
 
