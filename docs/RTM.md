@@ -57,7 +57,7 @@
 | `NFR-TRC-001` | RTM mapped to revision/evidence | `docs/RTM.md` | AC12; verify complete evidence | **PARCIAL**: RTM vincula requisitos a CI y señala faltantes; pendiente auditoría de cobertura total. | — |
 | `NFR-DOC-001` | README; architecture; API; ADR; recovery | `README.md; docs/ADR-001.md; docs/ARCHITECTURE.md; docs/API.md` | AC13 fresh-clone | **PARCIAL**: archivos de documentación existen; falta fresh-clone y sincronizar README/IMPLEMENTATION_STATUS. | — |
 | `NFR-CI-001` | GitHub Actions build, test, evidence | `.github/workflows/ci.yml` | AC14 red/green CI | **PARCIAL (CI)**: build/test/publish verdes; falta evidencia red→green y sustituir npm install por npm ci. | `609eb14` |
-| `NFR-DEP-001` | Publish; Dockerfile; secret config/rollback | `Dockerfile; README.md` | AC15 deploy/smoke | **PENDIENTE**: publish artifact en CI no equivale a despliegue aprobado/validado. | — |
+| `NFR-DEP-001` | Publish; Dockerfile.vercel; secret config/rollback | `Dockerfile.vercel; README.md` | AC15 deploy/smoke | **PENDIENTE**: publish artifact en CI no equivale a despliegue aprobado/validado. | — |
 
 ## Criterios de aceptación — evidencia de ejecución
 
