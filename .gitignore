@@ -20,3 +20,6 @@ TestResults/
 *.trx
 .vercel
 .env*
+
+# TypeScript build cache
+*.tsbuildinfo
