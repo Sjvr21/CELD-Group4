@@ -6,7 +6,7 @@
 **Build/test evidence:** [CI on 2026-11-16](https://github.com/Sjvr21/CELD-Group4/actions/runs/43779291097) completed with 30 tests passed, 0 failed, 0 skipped and successful server/client builds. Those results refer to the linked SHA; validate all proposed later commits separately. **Deployment acceptance is unverified.**
 **Review branch:** [PR #1](https://github.com/Sjvr21/CELD-Group4/pull/1) includes extra authorization/history/required-seed tests; [CI verde 33/33 — run 46471276449](https://github.com/Sjvr21/CELD-Group4/actions/runs/46471276449) reports **33 passed / 0 failed / 0 skipped** on tested SHA `2adfe91e3ec5e553aff9db4012c3617a3dce1f48`. The latest PR HEAD must be green before merge.  
 
-> **Environment approval blocker:** The SRS requires an instructor environment sheet fixing SDK, Node version, database provider and deployment. That sheet was **not supplied**, and the separate revised architecture/ADR was not attached. This runnable candidate uses **.NET 9**, **Node 22.16.0**, **React 19**, and **real SQLite/EF Core 9** as documented provisional choices. Do **not** claim these specific versions/provider are course-approved without the sheet. A provider switch requires updating filtered-index schema and rerunning AC-04/AC-10 on the final provider.
+> **Database decision (Group 4 confirmation, 2026-11-30): SQLite is the team's approved database provider for CELD.** The existing EF Core + real, file-backed SQLite implementation is therefore the selected provider, **not a provisional alternative**. Its filtered UNIQUE index and AC-04/AC-10 SQLite tests are provider-faithful. This confirmation comes from Group 4; **the instructor's environment sheet and formal course sign-off are not on file**. .NET 9 / Node 22 and deployment target still require confirmation. Do not describe the entire SRS or deployment as instructor-approved without supporting evidence.
 
 ## Features
 
@@ -211,7 +211,7 @@ dotnet test tests/Celd.Api.Tests/Celd.Api.Tests.csproj --filter 'FullyQualifiedN
 
 ## Known trade-offs / smells under review
 
-- SQLite-specific filtered index and lock semantics: **provider lock-in** until approved provider established. Database constraint must be reimplemented on other RDBMS.
+- **Approved team database: SQLite.** Its filtered index and locking behavior are intentionally provider-specific; if an instructor-mandated provider change occurs, port the invariant and rerun AC-04/AC-10 on that real provider.
 - Explicit `EnsureCreated` rather than schema migrations: simple first setup but **schema evolution debt**.
 - Duplicated status/error guard logic can grow; consider a small shared policy service while retaining feature boundaries.
 - List endpoints include history per reservation; **possible N+1/overfetch/payload growth** with larger datasets. The SRS limits size; if benchmark fails, use targeted projection and detail-only history.
