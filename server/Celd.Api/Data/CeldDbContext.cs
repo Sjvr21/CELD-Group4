@@ -15,6 +15,17 @@ public sealed class CeldDbContext(DbContextOptions<CeldDbContext> options) : DbC
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        // SQLite stores UTC values without DateTime.Kind; restore it on read so JSON emits Z.
+        // PostgreSQL timestamptz already preserves UTC. This changes no stored schema/data.
+        if (Database.IsSqlite())
+        {
+            model.Entity<Reservation>().Property(x => x.CreatedUtc)
+                .HasConversion(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+            model.Entity<HistoryEvent>().Property(x => x.OccurredUtc)
+                .HasConversion(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+            model.Entity<LoginSession>().Property(x => x.ExpiresUtc)
+                .HasConversion(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+        }
         model.Entity<EquipmentItem>(b =>
         {
             b.HasKey(x => x.Id);
@@ -47,7 +58,7 @@ public sealed class CeldDbContext(DbContextOptions<CeldDbContext> options) : DbC
             b.ToTable(t => t.HasCheckConstraint("CK_Reservation_Status", "\"Status\" IN ('Reserved','CheckedOut','Cancelled','Returned')"));
             b.HasOne(x => x.Student).WithMany().HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Restrict);
             b.HasOne(x => x.EquipmentItem).WithMany(x => x.Reservations).HasForeignKey(x => x.EquipmentItemId).OnDelete(DeleteBehavior.Restrict);
-            // BR-RES-002 / AC-04: REAL SQLite partial UNIQUE index; application checks alone are insufficient.
+            // BR-RES-002 / AC-04: SQLite/PostgreSQL partial UNIQUE index; application checks alone are insufficient.
             b.HasIndex(x => x.EquipmentItemId).IsUnique()
                 .HasFilter("\"Status\" IN ('Reserved', 'CheckedOut')")
                 .HasDatabaseName("UX_OneActiveReservationPerItem");

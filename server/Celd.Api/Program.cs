@@ -78,6 +78,14 @@ builder.Services.AddProblemDetails();
 var app=builder.Build();
 if (builder.Configuration["VERCEL"] == "1") app.UseForwardedHeaders();
 app.UseExceptionHandler();
+app.Use(async (ctx, next) =>
+{
+    ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    ctx.Response.Headers["Referrer-Policy"] = "same-origin";
+    if (ctx.Request.Path.StartsWithSegments("/api"))
+        ctx.Response.Headers.CacheControl = "no-store";
+    await next();
+});
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseAuthentication();
@@ -104,6 +112,20 @@ app.MapCatalog();
 app.MapReservations();
 app.MapLending();
 app.MapGet("/api/health",()=>Results.Ok(new { status="healthy" }));
+// Readiness checks a real application table; connection-only checks miss an uninitialized schema.
+app.MapGet("/api/ready", async (CeldDbContext db, ILogger<Program> logger, CancellationToken ct) =>
+{
+    try
+    {
+        await db.EquipmentItems.AsNoTracking().Select(x => x.Id).Take(1).ToListAsync(ct);
+        return Results.Ok(new { status = "ready" });
+    }
+    catch (Exception) when (!ct.IsCancellationRequested)
+    {
+        logger.LogWarning("Database readiness check failed.");
+        return Results.Problem(statusCode:503, title:"Service unavailable", detail:"Database is not ready.");
+    }
+});
 if (app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists)
     app.MapFallbackToFile("index.html");
 // Provision the fresh hosted database explicitly once, not on every scaled instance.

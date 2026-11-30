@@ -67,7 +67,7 @@ public sealed class FeatureIntegrationTests
     }
 
     [Fact]
-    public async Task AC04_Concurrent_http_requests_real_sqlite_at_most_one_active()
+    public async Task AC04_Concurrent_http_requests_real_provider_at_most_one_active()
     {
         using var app=new TestApp();using var first=await app.Student1();using var second=await app.Student2();
         var item=await FirstItem(first);
@@ -87,8 +87,8 @@ public sealed class FeatureIntegrationTests
         }
         var t1=Fire(first);var t2=Fire(second);await bothReady.Task;gate.SetResult(true);
         var responses=await Task.WhenAll(t1,t2);
-        Assert.Single(responses.Where(r=>r.StatusCode==HttpStatusCode.Created));
-        Assert.Single(responses.Where(r=>r.StatusCode==HttpStatusCode.Conflict));
+        Assert.Single(responses,r=>r.StatusCode==HttpStatusCode.Created);
+        Assert.Single(responses,r=>r.StatusCode==HttpStatusCode.Conflict);
         await using var db=app.Database();
         Assert.Equal(1,await db.Reservations.CountAsync(r=>r.EquipmentItemId==item &&
             (r.Status==Statuses.Reserved || r.Status==Statuses.CheckedOut)));
@@ -140,7 +140,7 @@ public sealed class FeatureIntegrationTests
         Assert.Equal(HttpStatusCode.Unauthorized,(await TestApp.Post(visitor,$"/api/staff/reservations/{r.Id}/pickup")).StatusCode);
         Assert.Equal(HttpStatusCode.OK,(await TestApp.Post(staff,$"/api/staff/reservations/{r.Id}/pickup")).StatusCode);
         var found=await staff.GetFromJsonAsync<List<ReservationQueries.ReservationDto>>("/api/staff/reservations?status=CheckedOut");
-        Assert.Single(found!);Assert.Equal(Statuses.CheckedOut,found[0].Status);
+        Assert.Single(found!);Assert.Equal(Statuses.CheckedOut,found![0].Status);
     }
 
     [Fact]
@@ -149,9 +149,21 @@ public sealed class FeatureIntegrationTests
         using var app=new TestApp();using var s1=await app.Student1();using var s2=await app.Student2();using var staff=await app.Staff();
         var item=await FirstItem(s1);var r=await Create(s1,item);
         Assert.Equal(HttpStatusCode.OK,(await TestApp.Post(staff,$"/api/staff/reservations/{r.Id}/pickup")).StatusCode);
+        using var visitor=app.Client();
+        Assert.Equal(HttpStatusCode.Forbidden,(await TestApp.Post(s1,$"/api/staff/reservations/{r.Id}/return")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized,(await TestApp.Post(visitor,$"/api/staff/reservations/{r.Id}/return")).StatusCode);
         Assert.Equal(HttpStatusCode.OK,(await TestApp.Post(staff,$"/api/staff/reservations/{r.Id}/return")).StatusCode);
         var returned=await staff.GetFromJsonAsync<ReservationQueries.ReservationDto>($"/api/reservations/{r.Id}");
         Assert.Equal(Statuses.Returned,returned!.Status);Assert.Equal(3,returned.History.Count);
+        Assert.Equal(returned.StudentId,returned.History[0].ActorUserId);
+        await using var actors=app.Database();
+        var staffId=await actors.UserAccounts.Where(u=>u.Role==Roles.Staff).Select(u=>u.Id).SingleAsync();
+        Assert.All(returned.History.Skip(1),h=>Assert.Equal(staffId,h.ActorUserId));
+        Assert.Equal(new[]{Statuses.Reserved,Statuses.CheckedOut,Statuses.Returned},returned.History.Select(h=>h.ResultingStatus));
+        Assert.Equal(returned.History.OrderBy(h=>h.OccurredUtc).ThenBy(h=>h.Id),returned.History);
+        Assert.Equal(DateTimeKind.Utc,returned.CreatedUtc.Kind);
+        Assert.All(returned.History,h=>Assert.Equal(DateTimeKind.Utc,h.OccurredUtc.Kind));
+        Assert.All(returned.History,h=>Assert.InRange(h.OccurredUtc,DateTime.UtcNow.AddMinutes(-2),DateTime.UtcNow));
         Assert.True((await s1.GetFromJsonAsync<CatalogEndpoints.EquipmentResponse>($"/api/equipment/{item}"))!.Available);
         await Create(s2,item);
     }
@@ -178,8 +190,8 @@ public sealed class FeatureIntegrationTests
         var tasks=new[]{TestApp.Post(student,$"/api/reservations/{r.Id}/cancel"),
             TestApp.Post(staff,$"/api/staff/reservations/{r.Id}/pickup")};
         var responses=await Task.WhenAll(tasks);
-        Assert.Single(responses.Where(x=>x.StatusCode==HttpStatusCode.OK));
-        Assert.Single(responses.Where(x=>x.StatusCode==HttpStatusCode.Conflict));
+        Assert.Single(responses,x=>x.StatusCode==HttpStatusCode.OK);
+        Assert.Single(responses,x=>x.StatusCode==HttpStatusCode.Conflict);
         await using var db=app.Database();
         Assert.Equal(2,await db.HistoryEvents.CountAsync(h=>h.ReservationId==r.Id));
         var final=(await db.Reservations.FindAsync(r.Id))!.Status;
@@ -187,36 +199,24 @@ public sealed class FeatureIntegrationTests
     }
 
     [Fact]
-    public async Task AC10_Forced_history_insert_failure_rolls_back_status_change_real_sqlite()
+    public async Task AC10_Forced_history_insert_failure_rolls_back_status_change_real_provider()
     {
         using var app=new TestApp();using var student=await app.Student1();using var staff=await app.Staff();
         var r=await Create(student,await FirstItem(student));
-        await using(var db=app.Database())
-        {
-            // Forced REAL SQLite storage failure; no mock or EF InMemory provider.
-            await db.Database.ExecuteSqlRawAsync("""
-                CREATE TRIGGER fail_history BEFORE INSERT ON HistoryEvents
-                BEGIN SELECT RAISE(ABORT, 'injected history write failure'); END;
-                """);
-        }
+        await app.FailHistoryWrites();
         var response=await TestApp.Post(staff,$"/api/staff/reservations/{r.Id}/pickup");
         Assert.False(response.IsSuccessStatusCode);
         await using var verify=app.Database();
         Assert.Equal(Statuses.Reserved,(await verify.Reservations.FindAsync(r.Id))!.Status);
         Assert.Equal(1,await verify.HistoryEvents.CountAsync(h=>h.ReservationId==r.Id));
+        Assert.Equal(1,(await verify.Reservations.FindAsync(r.Id))!.Version);
     }
 
     [Fact]
     public async Task AC10_Forced_creation_history_failure_leaves_no_partial_reservation()
     {
         using var app=new TestApp();using var student=await app.Student1();var item=await FirstItem(student);
-        await using(var db=app.Database())
-        {
-            await db.Database.ExecuteSqlRawAsync("""
-                CREATE TRIGGER fail_creation_history BEFORE INSERT ON HistoryEvents
-                BEGIN SELECT RAISE(ABORT, 'injected creation history failure'); END;
-                """);
-        }
+        await app.FailHistoryWrites();
         var response=await TestApp.Post(student,"/api/reservations",new{equipmentId=item});
         Assert.False(response.IsSuccessStatusCode);
         await using var verify=app.Database();
@@ -256,4 +256,38 @@ public sealed class FeatureIntegrationTests
         Assert.Equal(Statuses.Returned,(await reopened.Reservations.FindAsync(r.Id))!.Status);
         Assert.Equal(3,await reopened.HistoryEvents.CountAsync(h=>h.ReservationId==r.Id));
     }
+    [Fact]
+    public async Task Security_headers_readiness_and_asset_uniqueness()
+    {
+        using var app=new TestApp();using var client=app.Client();
+        var ready=await client.GetAsync("/api/ready");
+        Assert.Equal(HttpStatusCode.OK,ready.StatusCode);
+        Assert.True(ready.Headers.CacheControl!.NoStore);
+        Assert.Equal("nosniff",ready.Headers.GetValues("X-Content-Type-Options").Single());
+        await using var db=app.Database();
+        var asset=await db.EquipmentItems.FirstAsync();
+        db.EquipmentItems.Add(new EquipmentItem { AssetCode=asset.AssetCode, Name="Duplicate", Category="Test" });
+        await Assert.ThrowsAsync<DbUpdateException>(()=>db.SaveChangesAsync());
+    }
+
+    [Fact]
+    public async Task Student_identity_cannot_be_spoofed_and_passwords_are_hashed()
+    {
+        using var app=new TestApp();using var student=await app.Student1();
+        await using var db=app.Database();
+        var other=await db.UserAccounts.SingleAsync(u=>u.EmailNormalized=="STUDENT2@CELD.LOCAL");
+        var response=await TestApp.Post(student,"/api/reservations",new {equipmentId=await FirstItem(student),studentId=other.Id});
+        Assert.Equal(HttpStatusCode.Created,response.StatusCode);
+        var record=(await response.Content.ReadFromJsonAsync<ReservationQueries.ReservationDto>())!;
+        Assert.NotEqual(other.Id,record.StudentId);
+        Assert.Equal(record.StudentId,record.History.Single().ActorUserId);
+        var hasher=new Microsoft.AspNetCore.Identity.PasswordHasher<UserAccount>();
+        foreach(var user in await db.UserAccounts.ToListAsync())
+        {
+            Assert.NotEqual(app.TestPassword,user.PasswordHash);
+            Assert.NotEqual(Microsoft.AspNetCore.Identity.PasswordVerificationResult.Failed,
+                hasher.VerifyHashedPassword(user,user.PasswordHash,app.TestPassword));
+        }
+    }
+
 }

@@ -1,7 +1,7 @@
 name: CELD CI
 on:
   push:
-    branches: [main]
+    branches: [main, 'review/**']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -9,9 +9,29 @@ permissions:
 
 jobs:
   build-test:
+    name: build-test (${{ matrix.provider }})
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:16.6
+        env:
+          POSTGRES_USER: celd_test
+          POSTGRES_PASSWORD: local-ci-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U celd_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CELD_TEST_POSTGRES: ${{ matrix.provider == 'postgres' && 'Host=127.0.0.1;Port=5432;Database=postgres;Username=celd_test;Password=local-ci-only;Pooling=false' || '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
@@ -44,7 +64,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: celd-test-evidence
+          name: celd-test-evidence-${{ matrix.provider }}
           path: |
             TestResults/
             artifacts/revision.txt
@@ -52,5 +72,5 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: celd-publish
+          name: celd-publish-${{ matrix.provider }}
           path: publish/

@@ -42,7 +42,7 @@ public sealed class PerformanceTest(ITestOutputHelper output)
         var catalogMs=timer.Elapsed.TotalMilliseconds;
         timer.Restart();var reservations=await staff.GetAsync("/api/staff/reservations");timer.Stop();
         var listMs=timer.Elapsed.TotalMilliseconds;
-        output.WriteLine($"Local provider=SQLite; items>=50; historical reservations=100; after warm-up; catalog_ms={catalogMs:F1}; staff_list_ms={listMs:F1}; environment={Environment.OSVersion}");
+        output.WriteLine($"Local provider={app.Provider}; items>=50; historical reservations=100; after warm-up; catalog_ms={catalogMs:F1}; staff_list_ms={listMs:F1}; environment={Environment.OSVersion}");
         Assert.Equal(HttpStatusCode.OK,catalog.StatusCode);
         Assert.Equal(HttpStatusCode.OK,reservations.StatusCode);
         Assert.True(catalogMs<=2000,$"Catalog took {catalogMs:F0}ms (limit 2000)");
