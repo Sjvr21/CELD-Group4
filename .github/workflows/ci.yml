@@ -15,6 +15,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
+      - name: Verify clean checkout inputs
+        run: |
+          git ls-files --error-unmatch client/package-lock.json global.json
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "Fresh checkout is unexpectedly dirty"
+            exit 1
+          fi
+          if git ls-files | grep -E '(^|/)[^/]*\\.db($|[-.])'; then
+            echo "A SQLite database or backup is tracked"
+            exit 1
+          fi
       - name: Restore and build server
         run: dotnet build server/Celd.Api/Celd.Api.csproj --configuration Release
       - name: Run API / relational integration tests with TRX evidence
