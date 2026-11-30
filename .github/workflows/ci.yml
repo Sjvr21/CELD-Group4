@@ -18,7 +18,7 @@ jobs:
         provider: [sqlite, postgres]
     services:
       postgres:
-        image: postgres:16.6
+        image: postgres:18.7
         env:
           POSTGRES_USER: celd_test
           POSTGRES_PASSWORD: local-ci-only
