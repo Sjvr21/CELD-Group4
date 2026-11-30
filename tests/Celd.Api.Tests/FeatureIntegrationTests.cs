@@ -314,4 +314,17 @@ public sealed class FeatureIntegrationTests
         Assert.True(detail.History[0].OccurredUtc <= detail.History[1].OccurredUtc);
         Assert.True(detail.History[1].OccurredUtc <= detail.History[2].OccurredUtc);
     }
+
+    [Fact]
+    public async Task API_Dynamic_responses_are_not_cacheable_by_external_reverse_proxy()
+    {
+        using var app = new TestApp();
+        using var student = await app.Student1();
+        using var csrf = await student.GetAsync("/api/auth/csrf");
+        using var catalog = await student.GetAsync("/api/equipment");
+        using var mine = await student.GetAsync("/api/reservations/mine");
+        Assert.Equal("no-store", csrf.Headers.CacheControl?.ToString());
+        Assert.Equal("no-store", catalog.Headers.CacheControl?.ToString());
+        Assert.Equal("no-store", mine.Headers.CacheControl?.ToString());
+    }
 }
