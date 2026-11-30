@@ -57,3 +57,8 @@ The test creates a SQLite `BEFORE INSERT` trigger that raises an error when Hist
 ## Additional executable API smoke (not concurrency/atomicity or deployed evidence)
 
 With the app running and `.env.local` created, execute `./scripts/smoke.sh`. It returns a nonzero exit code if any expected HTTP status or final state check fails. Record output and commit revision. This sequential smoke does not replace the AC-04 synchronized race test or AC-10 forced-history-failure integration test.
+
+
+## 2026-11-30 additional executed provisioning regression
+
+[Run 46471276449](https://github.com/Sjvr21/CELD-Group4/actions/runs/46471276449) executed **33/33 passing** tests on SHA `2adfe91e3ec5e553aff9db4012c3617a3dce1f48`, including `DR02_Fresh_database_refuses_missing_required_student_passwords`. This check verifies a fresh SQLite DB rejects missing secure account-seeding configuration instead of silently omitting mandatory accounts. Existing-user password preservation remains in `DbInitializer.cs`. Follow-up commit `Pooling=False` cleanup and the **final PR HEAD** still require green CI before merge; this is not browser or deployed acceptance evidence.
