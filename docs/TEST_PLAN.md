@@ -4,6 +4,8 @@
 
 **Observed automated baseline:** [2026-11-16 CI](https://github.com/Sjvr21/CELD-Group4/actions/runs/43779291097) passed 30 tests (0 failed, 0 skipped) using real file-backed SQLite at SHA `d86cfbae6ca0b61ba4373d98474a672a8eea81ca`. The current review branch requires its own green run. Creating tests or listing expected outcomes is NOT execution evidence. A tester must record command, UTC date, OS, runtime versions, DB provider/version, test run artifact, observed result, and Git SHA. `NFR-TEST`, `NFR-TRC`, AC-12, AC-14 and AC-15 are not passed without this evidence.
 
+**Database provider decision (2026-11-30): SQLite is approved by Group 4** as CELD's selected relational database. AC-04 and AC-10 run on real file-backed SQLite (not EF InMemory), matching the team's chosen provider. Re-run these provider-faithful cases after substantive transaction/index changes; a switch to a different DB is not requested. Formal instructor environment and deployment sign-off remain separate evidence.
+
 ## Automated feature/integration tests
 
 From repository root with SDK 9 and SQLite provider restored:
