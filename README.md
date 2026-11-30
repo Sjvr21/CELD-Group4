@@ -8,6 +8,12 @@
 
 > **Database decision (Group 4 confirmation, 2026-11-30): SQLite is the team's approved database provider for CELD.** The existing EF Core + real, file-backed SQLite implementation is therefore the selected provider, **not a provisional alternative**. Its filtered UNIQUE index and AC-04/AC-10 SQLite tests are provider-faithful. This confirmation comes from Group 4; **the instructor's environment sheet and formal course sign-off are not on file**. .NET 9 / Node 22 and deployment target still require confirmation. Do not describe the entire SRS or deployment as instructor-approved without supporting evidence.
 
+## Vercel deployment (React frontend only)
+
+[Group 4's Vercel deployment guide](docs/VERCEL_DEPLOYMENT.md) documents the split hosting plan. **Root directory: `client`** with `client/vercel.json` (`npm ci`, Vite build to `dist`). CELD's ASP.NET Core API and Group 4-approved **SQLite database still require a separate HTTPS-capable Docker host with a persistent volume**. Once that backend exists, configure a Vercel **external-origin `/api/:path*` rewrite** pointing at its `/api/:path*`. Browser cookies/CSRF must be verified through the Vercel origin. The API now adds `Cache-Control: no-store` to avoid proxy caching of authenticated responses.
+
+**Status: configuration prepared; no Vercel site, backend host, deployed URL or successful AC-15 smoke run has been observed.** Do not claim complete deployment based on a Vercel static build alone.
+
 ## Features
 
 - Public catalog, combined case-insensitive name + category filtering, details/availability, missing/empty/loading/error feedback.
