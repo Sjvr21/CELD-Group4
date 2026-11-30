@@ -5,6 +5,8 @@
 **Actualizado:** 15 de noviembre de 2026.  
 **Estado general:** Implementación del backend y frontend compilada; pruebas automatizadas aprobadas en CI. **Aceptación integral pendiente** de validación manual, despliegue y ciertos criterios adicionales.
 
+**Decisión actual de base de datos (Grupo 4, 30-nov-2026): SQLite aprobado por el equipo** como proveedor relacional de CELD con EF Core. No se requiere cambiar el proveedor: AC-04/AC-10 ya están basados en SQLite real. Esta confirmación del grupo no sustituye la hoja formal del entorno, aprobación del SRS o despliegue por el instructor.
+
 ## Actualización de auditoría — 30 de noviembre de 2026 (rama PR #1)
 
 **Evidencia ejecutada más reciente para el cambio de seed:** [CI verde 33/33 — run 46471276449](https://github.com/Sjvr21/CELD-Group4/actions/runs/46471276449), SHA `2adfe91e3ec5e553aff9db4012c3617a3dce1f48`: **33 aprobadas / 0 fallidas / 0 omitidas**, pruebas en SQLite real; nueva prueba `DR02_Fresh_database_refuses_missing_required_student_passwords`. `DbInitializer.AddUser` ahora falla de forma explícita cuando faltan contraseñas iniciales de las cuentas requeridas; no cambia las contraseñas de usuarios existentes. No confundir este SHA con el último commit de documentación/revisión.
@@ -76,7 +78,7 @@ El contenido histórico del **15-nov-2026** se conserva más abajo para trazar l
 | `NFR-REL-002` / `DR-005` | **PARCIAL** | Verificar persistencia después de reiniciar el proceso completo, no solo DbContext. |
 | `BR-AUT-003` | **PARCIAL** | Añadir prueba negativa directa de retorno por Student y Visitor. |
 | `FR-RES-007` / `DR-004` | **PARCIAL** | Afirmar explícitamente orden, actor y UTC de todos los HistoryEvents. |
-| Aprobación de SRS y del entorno | **SIN CONFIRMAR** | Obtener aprobación formal del SRS, SDK/Node/proveedor BD y objetivo de despliegue según la hoja del profesor. |
+| Aprobación de SRS y del entorno | **PARCIAL** | **SQLite confirmado por Grupo 4**. Aún falta constancia formal de la aprobación del SRS, versiones SDK/Node y destino de despliegue por el instructor. |
 
 ## 3. Riesgos y mejoras de ingeniería identificadas
 
