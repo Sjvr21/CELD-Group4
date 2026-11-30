@@ -15,7 +15,7 @@ public sealed class SeedInitializationTests
         try
         {
             using var services = new ServiceCollection()
-                .AddDbContext<CeldDbContext>(options => options.UseSqlite($"Data Source={path}"))
+                .AddDbContext<CeldDbContext>(options => options.UseSqlite($"Data Source={path};Pooling=False"))
                 .BuildServiceProvider();
             var emptyConfig = new ConfigurationBuilder().Build();
             var error = await Assert.ThrowsAsync<InvalidOperationException>(
