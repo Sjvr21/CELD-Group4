@@ -2,7 +2,7 @@
 FROM node:22.16.0-bookworm-slim AS web-build
 WORKDIR /app/client
 COPY client/package*.json ./
-RUN npm install --no-audit --no-fund
+RUN npm ci --no-audit --no-fund
 COPY client/ ./
 RUN npm run build
 

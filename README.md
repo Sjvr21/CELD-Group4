@@ -1,11 +1,18 @@
 # CELD — Group 4 / Profile D (feature modules)
 
 **Software:** Campus Equipment Lending Desk (COMP 3402)  
-**SRS:** Instructor-approved v1.1.1 (included under `docs/SRS-v1.1.1.md`)  
-**Architecture:** Feature modules and feature handlers, *not* a central ReservationService (`docs/ADR-001.md`)  
-**Build/test evidence:** **NOT RUN** at deliverable generation — .NET SDK and Node package dependencies were unavailable. No claim of deployment or passing acceptance criteria is made.
+**SRS:** v1.1.1 (`docs/SRS-v1.1.1.md`); the repository copy is marked **proposed / instructor approval required**. Obtain confirmation of the approved baseline before deployment.  
+**Architecture:** Profile D feature modules and feature handlers (`docs/ADR-001.md`); ADR-002 records the concurrency/atomic-history decision (`docs/ADR-002.md`) without replacing ADR-001.  
+**Build/test evidence:** [CI on 2026-11-16](https://github.com/Sjvr21/CELD-Group4/actions/runs/43779291097) completed with 30 tests passed, 0 failed, 0 skipped and successful server/client builds. Those results refer to the linked SHA; validate all proposed later commits separately. **Deployment acceptance is unverified.**
+**Review branch:** [PR #1](https://github.com/Sjvr21/CELD-Group4/pull/1) includes extra authorization/history/required-seed tests; [CI verde 33/33 — run 46471276449](https://github.com/Sjvr21/CELD-Group4/actions/runs/46471276449) reports **33 passed / 0 failed / 0 skipped** on tested SHA `2adfe91e3ec5e553aff9db4012c3617a3dce1f48`. The latest PR HEAD must be green before merge.  
 
-> **Environment approval blocker:** The SRS requires an instructor environment sheet fixing SDK, Node version, database provider and deployment. That sheet was **not supplied**, and the separate revised architecture/ADR was not attached. This runnable candidate uses **.NET 9**, **Node 22.16.0**, **React 19**, and **real SQLite/EF Core 9** as documented provisional choices. Do **not** claim these specific versions/provider are course-approved without the sheet. A provider switch requires updating filtered-index schema and rerunning AC-04/AC-10 on the final provider.
+> **Database decision (Group 4 confirmation, 2026-11-30): SQLite is the team's approved database provider for CELD.** The existing EF Core + real, file-backed SQLite implementation is therefore the selected provider, **not a provisional alternative**. Its filtered UNIQUE index and AC-04/AC-10 SQLite tests are provider-faithful. This confirmation comes from Group 4; **the instructor's environment sheet and formal course sign-off are not on file**. .NET 9 / Node 22 and deployment target still require confirmation. Do not describe the entire SRS or deployment as instructor-approved without supporting evidence.
+
+## Vercel deployment (React frontend only)
+
+[Group 4's Vercel deployment guide](docs/VERCEL_DEPLOYMENT.md) documents the split hosting plan. **Root directory: `client`** with `client/vercel.json` (`npm ci`, Vite build to `dist`). CELD's ASP.NET Core API and Group 4-approved **SQLite database still require a separate HTTPS-capable Docker host with a persistent volume**. Once that backend exists, configure a Vercel **external-origin `/api/:path*` rewrite** pointing at its `/api/:path*`. Browser cookies/CSRF must be verified through the Vercel origin. The API now adds `Cache-Control: no-store` to avoid proxy caching of authenticated responses.
+
+**Status: configuration prepared; no Vercel site, backend host, deployed URL or successful AC-15 smoke run has been observed.** Do not claim complete deployment based on a Vercel static build alone.
 
 ## Features
 
@@ -118,7 +125,7 @@ These commands are written for **Windows PowerShell**, not Bash. Run them from t
 
    Browse `http://127.0.0.1:5173/`. Vite forwards `/api` to `127.0.0.1:5050`. If the Vite console reports `ECONNREFUSED 127.0.0.1:5050`, React is running but the API isn't reachable: ensure Terminal A is still listening on port 5050. `Cache-Control`/`Pragma` antiforgery warnings alone are normal and are not login failures.
 
-4. **Terminal C — run tests from the repository root.** See the Windows test commands below; don't put Bash's `\` line-continuation character at the end of PowerShell lines. All tests and acceptance checks remain **NOT RUN** until actually executed and recorded with their results and commit revision.
+4. **Terminal C — run tests from the repository root.** See the Windows test commands below; don't put Bash's `\` line-continuation character at the end of PowerShell lines. Automated tests have executed in GitHub CI (linked above); manual, local performance and deployment acceptance require their own observed evidence.
 
 > **Local-only:** `Development` and HTTP are intended for your machine. A deployed release must use **Production** with HTTPS, secure cookies, proper secrets handling, and approved hosting. Do not copy developer passwords into a repository, README, or screenshots.
 
@@ -140,13 +147,13 @@ ASPNETCORE_ENVIRONMENT=Development DOTNET_ENVIRONMENT=Development ./scripts/run-
 # listens at http://127.0.0.1:5050 (local development only)
 ```
 
-**Windows PowerShell:** follow the **Windows quick start** above, including *both* `ASPNETCORE_ENVIRONMENT=Development` and `DOTNET_ENVIRONMENT=Development` in the API terminal. Do not start the HTTP API in `Production` mode: its antiforgery cookie requires HTTPS. Supply `Seed__Student1Password`, `Seed__Student2Password`, and `Seed__StaffPassword` before the **first** seed. The Bash-based `scripts/dev-setup.sh` can be run via Git Bash/WSL. Do not store secret values in tracked settings files. Without seed passwords, the catalog still seeds but the provisioned users are not created. Existing account passwords are **not** overwritten by reseeding.
+**Windows PowerShell:** follow the **Windows quick start** above, including *both* `ASPNETCORE_ENVIRONMENT=Development` and `DOTNET_ENVIRONMENT=Development` in the API terminal. Do not start the HTTP API in `Production` mode: its antiforgery cookie requires HTTPS. Supply `Seed__Student1Password`, `Seed__Student2Password`, and `Seed__StaffPassword` before the **first** seed. The Bash-based `scripts/dev-setup.sh` can be run via Git Bash/WSL. Do not store secret values in tracked settings files. On a brand-new database, **startup fails with a clear missing-configuration error** if any required Student/Staff account lacks its initial seed password; this prevents running an incompletely provisioned system. Existing accounts are preserved and their passwords are not silently reset. Existing account passwords are **not** overwritten by reseeding.
 
 ### 3. Start React
 
 ```bash
 cd client
-npm install --no-audit --no-fund
+npm ci --no-audit --no-fund
 npm run dev
 # browse http://127.0.0.1:5173
 ```
@@ -164,7 +171,7 @@ dotnet publish server/Celd.Api/Celd.Api.csproj -c Release -o publish
 
 Optional container packaging (course approval required): `docker build -t celd:group4 .`. Mount a persistent volume for SQLite and supply `ConnectionStrings__Celd` and the three `Seed__...` environment variables using your target's secret manager. In production, the browser must use HTTPS; cookies are configured `Secure` and HttpOnly and APIs require anti-CSRF tokens. No public HTTPS endpoint was deployed by this deliverable.
 
-## Automated verification — executable commands; results **NOT RUN** here
+## Automated verification — commands and executed CI evidence
 
 **Windows PowerShell (recommended for this team):** open a *new terminal at the repository root* (`CELD_Group4_ProfileD`, not `client` or `server/Celd.Api`). Execute one command **per line**:
 
@@ -194,11 +201,11 @@ dotnet test tests/Celd.Api.Tests/Celd.Api.Tests.csproj --filter 'FullyQualifiedN
 dotnet test tests/Celd.Api.Tests/Celd.Api.Tests.csproj --filter 'FullyQualifiedName~AC10'
 ```
 
-`dotnet restore` succeeding does **not** mean tests have passed. Review the output for passed/failed/skipped totals, preserve the TRX file and console output, and record the tested commit SHA, environment, and real provider in the RTM. A failing test is evidence of a problem, not a passing requirement. See `docs/TEST_PLAN.md` for browser E2E, negative paths, performance, CI negative-check and release-evidence procedures. See `docs/RTM.md` for mandatory SRS requirements and `AC-01..16` traceability. **All result cells remain NOT RUN until your team performs the checks and records actual results.**
+`dotnet restore` succeeding does **not** mean tests have passed. Review the output for passed/failed/skipped totals, preserve the TRX file and console output, and record the tested commit SHA, environment, and real provider in the RTM. A failing test is evidence of a problem, not a passing requirement. See `docs/TEST_PLAN.md` for browser E2E, negative paths, performance, CI negative-check and release-evidence procedures. See `docs/RTM.md` for mandatory SRS requirements and `AC-01..16` traceability. Use the linked executed CI evidence for automated coverage; manual and deployment criteria remain separate until documented.
 
 ## GitHub Actions CI
 
-`.github/workflows/ci.yml` builds the API, runs tests against real SQLite, builds React, publishes the combined app, and uploads TRX/revision artifacts. It is **not executed** in this deliverable. The repo does not include an npm lockfile because npm registry access was unavailable during generation; on your approved environment run `npm install`, commit `client/package-lock.json`, then change CI and Docker installs from `npm install` to **`npm ci`**. Pin GitHub Action commits and container digests under course policy. Before that change the current CI npm installation is not fully reproducible, so `NFR-CI-001` is **pending**, not passed. Tests are wired to fail the CI job on failed assertions.
+`.github/workflows/ci.yml` checks out a fresh working tree, builds the API, runs provider-faithful SQLite integration tests, runs a TypeScript check, builds React, publishes the application, and uploads TRX/revision artifacts. The review branch switches CI and Docker installations to **`npm ci`** using the committed `client/package-lock.json`. Historical successful runs are linked above; review the current PR check before merging. AC-14 additionally requires a controlled failing run followed by a corrected successful run, with both URLs retained in the RTM. Pin GitHub Action commit SHAs and container digests if the instructor requires immutable supply-chain identifiers.
 
 ## Recovery / operations
 
@@ -210,13 +217,13 @@ dotnet test tests/Celd.Api.Tests/Celd.Api.Tests.csproj --filter 'FullyQualifiedN
 
 ## Known trade-offs / smells under review
 
-- SQLite-specific filtered index and lock semantics: **provider lock-in** until approved provider established. Database constraint must be reimplemented on other RDBMS.
+- **Approved team database: SQLite.** Its filtered index and locking behavior are intentionally provider-specific; if an instructor-mandated provider change occurs, port the invariant and rerun AC-04/AC-10 on that real provider.
 - Explicit `EnsureCreated` rather than schema migrations: simple first setup but **schema evolution debt**.
 - Duplicated status/error guard logic can grow; consider a small shared policy service while retaining feature boundaries.
 - List endpoints include history per reservation; **possible N+1/overfetch/payload growth** with larger datasets. The SRS limits size; if benchmark fails, use targeted projection and detail-only history.
 - Current UI navigation is a small single-component SPA; if it grows, split UI into feature components to match Profile D more closely.
-- CI's absent npm lockfile means dependency reproducibility not yet complete.
-- Test cases and design are code proposals, **not observed evidence**. Release is incomplete until SRS-required tests, manual keyboard checks, CI red/green demonstration, performance and deployment evidence are executed.
+- The lockfile is committed and CI/Docker now use `npm ci` on the review branch; verify the final PR run and revisit supply-chain pinning policy.
+- Automated test execution has observed CI evidence. Release is not fully accepted until the required manual keyboard, instructor-local performance, CI red/green and deployed smoke evidence is recorded. Team-reported manual results should be attached with date, SHA, environment and witness.
 
 ### Extra API smoke check (sequential, **not** AC-04/AC-10 evidence)
 

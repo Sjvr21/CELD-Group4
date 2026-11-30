@@ -5,6 +5,38 @@
 **Actualizado:** 15 de noviembre de 2026.  
 **Estado general:** Implementación del backend y frontend compilada; pruebas automatizadas aprobadas en CI. **Aceptación integral pendiente** de validación manual, despliegue y ciertos criterios adicionales.
 
+**Decisión actual de base de datos (Grupo 4, 30-nov-2026): SQLite aprobado por el equipo** como proveedor relacional de CELD con EF Core. No se requiere cambiar el proveedor: AC-04/AC-10 ya están basados en SQLite real. Esta confirmación del grupo no sustituye la hoja formal del entorno, aprobación del SRS o despliegue por el instructor.
+
+**Preparación para despliegue en Vercel (30-nov-2026):** se añadió `client/vercel.json` para Vite y [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) con instrucciones para React en Vercel y API ASP.NET/SQLite en un host independiente con volumen persistente. También se agregó protección de `Cache-Control: no-store` para `/api` y una prueba de regresión. **El deploy aún no ha ocurrido; AC-15 pendiente**. El test nuevo debe registrarse con la ejecución CI del commit correspondiente.
+
+## Actualización de auditoría — 30 de noviembre de 2026 (rama PR #1)
+
+**Evidencia ejecutada más reciente para el cambio de seed:** [CI verde 33/33 — run 46471276449](https://github.com/Sjvr21/CELD-Group4/actions/runs/46471276449), SHA `2adfe91e3ec5e553aff9db4012c3617a3dce1f48`: **33 aprobadas / 0 fallidas / 0 omitidas**, pruebas en SQLite real; nueva prueba `DR02_Fresh_database_refuses_missing_required_student_passwords`. `DbInitializer.AddUser` ahora falla de forma explícita cuando faltan contraseñas iniciales de las cuentas requeridas; no cambia las contraseñas de usuarios existentes. No confundir este SHA con el último commit de documentación/revisión.
+
+El contenido histórico del **15-nov-2026** se conserva más abajo para trazar la evolución de evidencia; no representa ya la última ejecución conocida. La arquitectura original **Profile D** se mantiene en [ADR-001](ADR-001.md); [ADR-002](ADR-002.md) documenta la estrategia de concurrencia e historial atómico sin cambiarla.
+
+| Componente / criterio | Resultado observado | Evidencia y límite |
+|---|---|---|
+| Build, pruebas automáticas y publicación | **32 aprobadas / 0 fallidas / 0 omitidas**, ASP.NET Core + React compilados y artefactos cargados | [GitHub CI #46470612477](https://github.com/Sjvr21/CELD-Group4/actions/runs/46470612477), código de PR SHA `77836ae6f713f170bf933697052c30af0b82bc13`; commit final por validar |
+| AC-04 / BR-RES-002 / NFR-REL-001 | **Verificado en SQLite real**: dos Student simultáneos, un 201, un 409, un activo; índice UNIQUE | `FeatureIntegrationTests.cs`, AC04 |
+| AC-05 / BR-AUT-002 | **Verificado**: detalle/cancelación ajenos 404 y sin mutación | AC05 |
+| AC-07 / BR-AUT-003 | **Verificado en PR**: nuevo test rechaza Student/Visitor en `return` y cola Staff, además de pickup existente | `AC07_Student_and_visitor_cannot_return_or_open_staff_queue` |
+| AC-09 / BR-RES-003/006 | **Verificado**: transiciones inválidas y carreras sin segundo evento exitoso | AC09 + unit tests |
+| AC-10 / BR-RES-004 / NFR-REL-002 | **Verificado con SQLite real**: trigger falla History insert y transacción revierte | Dos AC10 |
+| DR-004 / FR-RES-007 | **Parcial adicional**: nuevo test confirma actor, secuencia y estados históricos; UTC en entorno desplegado por comprobar | `DR04_History_has_correct_actor_status_and_chronological_order` |
+| AC-14 / NFR-CI-001 | **Rojo→verde ejecutado**: prueba fallida deliberada removida, luego 32/32 aprobadas | [Rojo #46470316207](https://github.com/Sjvr21/CELD-Group4/actions/runs/46470316207) / [verde #46470582436](https://github.com/Sjvr21/CELD-Group4/actions/runs/46470582436) |
+| CI y Docker | **Actualizados en PR**: `npm ci`, TypeScript check, guard de checkout limpio y bases SQLite rastreadas | Requiere verificar run verde del último commit |
+| Respaldo SQLite versionado | **Eliminado del árbol actual de PR**, patrones en .gitignore | **No** se eliminó de commits públicos anteriores; revisar historia y posible exposición |
+| AC-11/12/13/15/16 | **No aceptación global acreditada**: navegador, testigo E2E, auditoría README, host/reinicio y tiempos locales | El equipo informó que funciona; faltan evidencias fechadas, URL/entorno y SHA verificables |
+
+**Estado de producción:** **NO APROBADO / AC-15 pendiente.** El SRS incluido aún figura como *"Proposed baseline — instructor approval required"* y falta la hoja de entorno y configuración del destino aprobado. La compilación, `dotnet publish`, tests integrados y testimonio de uso no equivalen a una operación desplegada y presenciada.
+
+**Análisis detallado:** [RELEASE_READINESS_2026-11-30.md](RELEASE_READINESS_2026-11-30.md); [RTM actualizado para PR](RTM.md). La rama de revisión no se debe fusionar hasta confirmar CI verde en el HEAD final y completar revisión de seguridad/documentación.
+
+---
+
+## Verificación histórica — 15 de noviembre de 2026
+
 ## 1. Evidencia ejecutada y reproducible
 
 | Elemento | Implementación disponible | Estado observado | Evidencia |
@@ -48,7 +80,7 @@
 | `NFR-REL-002` / `DR-005` | **PARCIAL** | Verificar persistencia después de reiniciar el proceso completo, no solo DbContext. |
 | `BR-AUT-003` | **PARCIAL** | Añadir prueba negativa directa de retorno por Student y Visitor. |
 | `FR-RES-007` / `DR-004` | **PARCIAL** | Afirmar explícitamente orden, actor y UTC de todos los HistoryEvents. |
-| Aprobación de SRS y del entorno | **SIN CONFIRMAR** | Obtener aprobación formal del SRS, SDK/Node/proveedor BD y objetivo de despliegue según la hoja del profesor. |
+| Aprobación de SRS y del entorno | **PARCIAL** | **SQLite confirmado por Grupo 4**. Aún falta constancia formal de la aprobación del SRS, versiones SDK/Node y destino de despliegue por el instructor. |
 
 ## 3. Riesgos y mejoras de ingeniería identificadas
 
