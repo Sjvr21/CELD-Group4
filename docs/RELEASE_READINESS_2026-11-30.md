@@ -9,6 +9,10 @@
 
 **Subsequent branch evidence:** [CI verde 33/33 — run 46471276449](https://github.com/Sjvr21/CELD-Group4/actions/runs/46471276449), SHA `2adfe91e3ec5e553aff9db4012c3617a3dce1f48`, observed **33 passing / 0 failing / 0 skipped** tests with server/frontend build and publish successful. The new `DR02_Fresh_database_refuses_missing_required_student_passwords` test demonstrates the startup now **fails clearly** if mandatory new Student/Staff seed credentials are missing, instead of silently creating an incomplete set of accounts. Existing seeded accounts are not reset on restart. This addresses the earlier Day 3 provisioning finding and relates to SRS §2.3 and DR-002. **The later single-line `Pooling=False` test cleanup change must be validated by its own final green run**. All production/deployment gates below remain open.
 
+## Frontend host choice: Vercel (2026-11-30)
+
+Group 4 requested **Vercel for the React/Vite frontend**. [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) records the configuration (Vercel project root `client`, `client/vercel.json`, reverse-proxy `/api` routing) and the separate need to host the ASP.NET Core API with persistent SQLite. The API now marks all `/api` responses `Cache-Control: no-store` to prevent caching of session-specific data; a regression test covers that header. **No live deployment is verified and AC-15 remains pending**. This frontend preference does not independently establish instructor approval of the hosting environment.
+
 ## Provider selection update — 2026-11-30
 
 **Team-approved database: SQLite (file-backed, EF Core).** This explicit confirmation from Group 4 resolves the team's earlier *provisional SQLite selection*. Provider-faithful AC-04 concurrent reservation and AC-10 forced History failure tests already exercise SQLite itself, so a provider migration or redesign would add unnecessary risk. Provider approval is not a proxy for instructor sign-off, production host approval, or witnessed AC-15 smoke evidence. Retain persistent storage, safe SQLite backups, concurrency limits and schema-evolution planning as operational requirements.
