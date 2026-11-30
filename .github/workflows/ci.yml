@@ -22,7 +22,7 @@ jobs:
             echo "Fresh checkout is unexpectedly dirty"
             exit 1
           fi
-          if git ls-files | grep -E '(^|/)[^/]*\\.db($|[-.])'; then
+          if git ls-files | grep -E '(^|/)[^/]*\.db($|[-.])'; then
             echo "A SQLite database or backup is tracked"
             exit 1
           fi
