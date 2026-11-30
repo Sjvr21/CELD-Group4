@@ -2,7 +2,7 @@
 
 ## Evidence policy
 
-**Status on delivery: NOT RUN.** Creating tests or listing expected outcomes is NOT execution evidence. A tester must record command, UTC date, OS, runtime versions, DB provider/version, test run artifact, observed result, and Git SHA. `NFR-TEST`, `NFR-TRC`, AC-12, AC-14 and AC-15 are not passed without this evidence.
+**Observed automated baseline:** [2026-11-16 CI](https://github.com/Sjvr21/CELD-Group4/actions/runs/43779291097) passed 30 tests (0 failed, 0 skipped) using real file-backed SQLite at SHA `d86cfbae6ca0b61ba4373d98474a672a8eea81ca`. The current review branch requires its own green run. Creating tests or listing expected outcomes is NOT execution evidence. A tester must record command, UTC date, OS, runtime versions, DB provider/version, test run artifact, observed result, and Git SHA. `NFR-TEST`, `NFR-TRC`, AC-12, AC-14 and AC-15 are not passed without this evidence.
 
 ## Automated feature/integration tests
 
@@ -47,13 +47,13 @@ The test creates a SQLite `BEFORE INSERT` trigger that raises an error when Hist
 7. Using keyboard only, complete sign-in, catalog search, reservation navigation, action and sign-out; confirm visible text status/errors and usable focus indication.
 8. Restart application and confirm previous reservations/events remain. Capture test operator, actual results, timestamps, exact SHA, screenshots or recorded logs (without secrets).
 
-## CI and deployment acceptance (not yet performed)
+## CI and deployment acceptance (separate evidence required)
 
 - AC-13: fresh-clone README setup using approved SDK/Node/database, record observed build/test result.
-- AC-14: open a test branch that *deliberately* changes an assertion to fail; observe CI red job and retain URL/log. Restore assertion; observe CI green job and retain URL/log. Avoid publishing the intentionally failing revision as final.
+- AC-14: a draft PR branch intentionally introduced a failing xUnit assertion; [observed red CI run](https://github.com/Sjvr21/CELD-Group4/actions/runs/46470316207). The assertion was removed in a later commit; confirm the subsequent **green** CI run URL and final SHA before claiming AC-14 complete. Do not merge intentionally failing code.
 - AC-15: deploy to approved Azure or instructor-authorized equivalent. Record deployment URL, source SHA, HTTPS/session configuration, seed through secure secrets, reserve → pickup → return demonstration and database persistence after restart, plus rollback procedure.
 - AC-16: run 50/100 benchmark on instructor-approved local environment and capture wall-time readings. Never claim passed merely because test is authored.
 
-## Additional executable API smoke (not concurrency/atomicity evidence)
+## Additional executable API smoke (not concurrency/atomicity or deployed evidence)
 
 With the app running and `.env.local` created, execute `./scripts/smoke.sh`. It returns a nonzero exit code if any expected HTTP status or final state check fails. Record output and commit revision. This sequential smoke does not replace the AC-04 synchronized race test or AC-10 forced-history-failure integration test.
