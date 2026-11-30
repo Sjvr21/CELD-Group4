@@ -2,12 +2,16 @@
 
 **Branch under review:** [PR #1](https://github.com/Sjvr21/CELD-Group4/pull/1), `review/group4-hardening-20261130`; changes are **not merged** to `main`.  
 **Architecture:** Group 4 / Profile D feature-oriented handlers. [ADR-001](ADR-001.md) remains original organization rationale; [ADR-002](ADR-002.md) records the existing provider-enforced concurrency and transaction choice.  
-**Requirements baseline:** repository SRS v1.1.1 is marked *Proposed baseline — instructor approval required*. Approval and environment sheet are **not supplied/verified**.  
+**Requirements baseline:** repository SRS v1.1.1 is marked *Proposed baseline — instructor approval required*. **Group 4 has confirmed SQLite as its approved relational database provider (2026-11-30)**. The instructor's formal SRS approval and remaining environment sheet/deployment authorization are not supplied/verified.  
 **Release conclusion:** **NOT YET PRODUCTION-READY / AC-15 NOT DEMONSTRATED**. This is a candidate hardening branch, not an approved deployment.
 
 ## Latest verified regression — seed provisioning hardening
 
 **Subsequent branch evidence:** [CI verde 33/33 — run 46471276449](https://github.com/Sjvr21/CELD-Group4/actions/runs/46471276449), SHA `2adfe91e3ec5e553aff9db4012c3617a3dce1f48`, observed **33 passing / 0 failing / 0 skipped** tests with server/frontend build and publish successful. The new `DR02_Fresh_database_refuses_missing_required_student_passwords` test demonstrates the startup now **fails clearly** if mandatory new Student/Staff seed credentials are missing, instead of silently creating an incomplete set of accounts. Existing seeded accounts are not reset on restart. This addresses the earlier Day 3 provisioning finding and relates to SRS §2.3 and DR-002. **The later single-line `Pooling=False` test cleanup change must be validated by its own final green run**. All production/deployment gates below remain open.
+
+## Provider selection update — 2026-11-30
+
+**Team-approved database: SQLite (file-backed, EF Core).** This explicit confirmation from Group 4 resolves the team's earlier *provisional SQLite selection*. Provider-faithful AC-04 concurrent reservation and AC-10 forced History failure tests already exercise SQLite itself, so a provider migration or redesign would add unnecessary risk. Provider approval is not a proxy for instructor sign-off, production host approval, or witnessed AC-15 smoke evidence. Retain persistent storage, safe SQLite backups, concurrency limits and schema-evolution planning as operational requirements.
 
 ## 1. What was examined
 
@@ -52,7 +56,7 @@
 
 The following come from the SRS; they are **not optional improvements**.
 
-1. **Baseline and environment:** obtain instructor-approved SRS, environment sheet, SDK/Node/database provider and deployment target. Current SQLite/Node/.NET choices are provisional according to the repository. If a different relational provider is approved, port the partial unique index and atomic transaction strategy, and rerun AC-04/AC-10 on **that provider**.
+1. **Baseline and environment:** **SQLite is approved by Group 4** and retained as the chosen real relational provider. Obtain the instructor-approved SRS and outstanding environment sheet for SDK/Node and authorized deployment target. Do not describe instructor sign-off as verified without the actual sheet. If the instructor explicitly mandates another database in future, review ADR-002 and rerun AC-04/AC-10 on the changed real provider.
 2. **Authentication and negative paths:** validate in the deployed environment that cookies are Secure/HttpOnly, HTTPS termination, session revocation and CSRF enforcement work. Keep Student/Staff credentials in the approved secret manager; never in Git or logs. AC-02, AC-05, AC-07, NFR-SEC-001–002.
 3. **Functional E2E:** with a clean test Item, demonstrate Visitor catalog → Student reservation → other Student blocked → Staff pickup → return → new Student reservation; verify owner isolation, invalid/repeated transitions and preserved history. Record witness, timestamp, SHA and observed results. AC-01–12.
 4. **Fresh clone/documentation:** independent reviewer follows README from a new clone with approved tools, secure seed, build, test and browser run. Retain logs, failure notes and SHA. AC-13.
@@ -83,6 +87,6 @@ The following come from the SRS; they are **not optional improvements**.
 
 ## 7. Evidence required from the team
 
-Please supply or point to: (a) the **instructor-approved SRS copy** or explicit sign-off, (b) the **instructor environment sheet** fixing provider, SDK, Node and deployment target, (c) **Day 2 review comments / revised ADR** if they exist, (d) dated **manual E2E, keyboard and restart evidence**, (e) approved target URL/deployment workflow and non-secret configuration description, and (f) local AC-16 timings. **Do not send passwords, tokens or database copies.**
+Please supply or point to: (a) the **instructor-approved SRS copy** or explicit sign-off, (b) the **instructor environment sheet** confirming remaining SDK/Node and deployment target (**SQLite already approved by Group 4**), (c) **Day 2 review comments / revised ADR** if they exist, (d) dated **manual E2E, keyboard and restart evidence**, (e) approved target URL/deployment workflow and non-secret configuration description, and (f) local AC-16 timings. **Do not send passwords, tokens or database copies.**
 
 Once those are available, final release acceptance can be evaluated against **actual evidence** rather than inferred from source code or the earlier green CI runs.
