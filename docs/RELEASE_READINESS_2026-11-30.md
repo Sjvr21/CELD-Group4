@@ -5,6 +5,10 @@
 **Requirements baseline:** repository SRS v1.1.1 is marked *Proposed baseline — instructor approval required*. Approval and environment sheet are **not supplied/verified**.  
 **Release conclusion:** **NOT YET PRODUCTION-READY / AC-15 NOT DEMONSTRATED**. This is a candidate hardening branch, not an approved deployment.
 
+## Latest verified regression — seed provisioning hardening
+
+**Subsequent branch evidence:** [CI verde 33/33 — run 46471276449](https://github.com/Sjvr21/CELD-Group4/actions/runs/46471276449), SHA `2adfe91e3ec5e553aff9db4012c3617a3dce1f48`, observed **33 passing / 0 failing / 0 skipped** tests with server/frontend build and publish successful. The new `DR02_Fresh_database_refuses_missing_required_student_passwords` test demonstrates the startup now **fails clearly** if mandatory new Student/Staff seed credentials are missing, instead of silently creating an incomplete set of accounts. Existing seeded accounts are not reset on restart. This addresses the earlier Day 3 provisioning finding and relates to SRS §2.3 and DR-002. **The later single-line `Pooling=False` test cleanup change must be validated by its own final green run**. All production/deployment gates below remain open.
+
 ## 1. What was examined
 
 - [SRS v1.1.1](SRS-v1.1.1.md): BR-AUT-001–003; BR-RES-001–008; FR-AUT/CAT/RES/ERR; DR-001–006; NFR-SEC/REL/TEST/TRC/DOC/CI/DEP/PERF; AC-01–16.
@@ -23,6 +27,7 @@
 | `npm ci` in workflow and Docker; extra TypeScript static check | **Mandatory** reproducible build behavior under NFR-CI-001; implementation choice | Uses committed lockfile and fails on inconsistent dependencies | CI may fail until lockfile is updated correctly; network registry still required |
 | Clean-checkout guard for lockfile and tracked SQLite files | **Mandatory to verify** AC-13/NFR-DOC-001, plus **optional hardening** | Catches missing lockfile and accidental committed databases during PR builds | Fresh CI checkout is **not** a full independent README walkthrough |
 | Remove tracked `celd.db.backup-20261108-103502` from branch tree, extend ignore patterns | Security hardening, supports NFR-SEC-002; requires incident follow-up | Prevents future checkout and straightforward accidental re-add | Previous public Git commits still contain the blob; deletion is **not** history erasure |
+| Fail fast on missing new seed-account passwords, with DR02 test | **Mandatory sample-data setup** (SRS §2.3, DR-002) | Prevents a usable-looking but incompletely provisioned API | Fresh deployment must supply private initial seed values; existing accounts remain unchanged |
 | Add ADR-002; update README, TEST_PLAN, RTM and ledger | **Mandatory** documentation/traceability NFR-TRC-001/NFR-DOC-001 | Explains architecture decisions, trade-offs and executed evidence | Actual Day 2 reviewer comments/instructor approval are still missing |
 
 **No feature rewrite:** the existing Profile D ownership, central lifecycle policy, transaction boundary and SQLite model are retained. There was no evidence justifying a move to a central ReservationService. Removing the backup from the working tree is safe for source code but does not retroactively secure the Git history.
