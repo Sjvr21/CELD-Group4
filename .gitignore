@@ -1,6 +1,9 @@
 # Local databases
 *.db
 *.db-*
+*.db.backup*
+*.db-wal
+*.db-shm
 *.sqlite
 *.sqlite3
 
