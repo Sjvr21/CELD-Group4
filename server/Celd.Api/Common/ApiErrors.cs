@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Celd.Api.Common;
 
@@ -13,6 +14,9 @@ public static class ApiErrors
     public static bool IsConcurrencyFailure(Exception ex)
     {
         if (ex is DbUpdateConcurrencyException) return true;
+        if (ex is PostgresException pg && pg.SqlState is "23505" or "40001" or "40P01") return true;
+        if (ex is DbUpdateException update && update.InnerException is PostgresException inner &&
+            inner.SqlState is "23505" or "40001" or "40P01") return true;
         if (ex is SqliteException direct && SqliteConcurrency(direct)) return true;
         if (ex is DbUpdateException db && db.InnerException is SqliteException sqlite && SqliteConcurrency(sqlite)) return true;
         return false;

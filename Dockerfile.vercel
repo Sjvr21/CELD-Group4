@@ -1,0 +1,21 @@
+FROM node:22.16.0-bookworm-slim AS web-build
+WORKDIR /app/client
+COPY client/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY client/ ./
+RUN npm run build
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS api-build
+WORKDIR /src
+COPY server/Celd.Api/ ./server/Celd.Api/
+COPY --from=web-build /app/client/dist/ ./server/Celd.Api/wwwroot/
+RUN dotnet publish server/Celd.Api/Celd.Api.csproj -c Release -o /app/publish
+
+FROM mcr.microsoft.com/dotnet/aspnet:9.0
+WORKDIR /app
+COPY --from=api-build /app/publish/ ./
+ENV ASPNETCORE_URLS=http://+:80
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV VERCEL=1
+EXPOSE 80
+ENTRYPOINT ["dotnet", "Celd.Api.dll"]

@@ -1,0 +1,9 @@
+**/node_modules
+**/bin
+**/obj
+**/dist
+**/*.db*
+**/*.sqlite*
+**/.env*
+TestResults
+CELD_Test_Credentials_PRIVATE.txt

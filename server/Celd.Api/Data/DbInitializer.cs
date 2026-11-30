@@ -13,7 +13,8 @@ public static class DbInitializer
         // SQLite file persistence. The instructor must approve this provider/version.
         // For a new production schema version, replace EnsureCreated with reviewed migrations.
         await db.Database.EnsureCreatedAsync();
-        await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
+        if (db.Database.IsSqlite())
+            await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
         if (!await db.EquipmentItems.AnyAsync())
         {
             db.EquipmentItems.AddRange(

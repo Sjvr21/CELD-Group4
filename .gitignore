@@ -18,3 +18,5 @@ CELD_Test_Credentials_PRIVATE.txt
 # Test results
 TestResults/
 *.trx
+.vercel
+.env*

@@ -1,10 +1,12 @@
 using Celd.Api.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 
 namespace Celd.Api.Data;
 
-public sealed class CeldDbContext(DbContextOptions<CeldDbContext> options) : DbContext(options)
+public sealed class CeldDbContext(DbContextOptions<CeldDbContext> options) : DbContext(options), IDataProtectionKeyContext
 {
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
     public DbSet<EquipmentItem> EquipmentItems => Set<EquipmentItem>();
     public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
     public DbSet<LoginSession> LoginSessions => Set<LoginSession>();

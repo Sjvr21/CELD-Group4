@@ -4,6 +4,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
+
 jobs:
   build-test:
     runs-on: ubuntu-24.04
@@ -21,8 +24,7 @@ jobs:
         run: dotnet test tests/Celd.Api.Tests/Celd.Api.Tests.csproj --configuration Release --logger 'trx;LogFileName=celd-tests.trx' --results-directory TestResults
       - name: Install client dependencies
         working-directory: client
-        # Replace with `npm ci` and commit package-lock.json after first approved installation.
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Build TypeScript and React client
         working-directory: client
         run: npm run build

@@ -1,0 +1,11 @@
+**/node_modules
+**/bin
+**/obj
+**/dist
+**/*.db*
+**/*.sqlite*
+**/.env*
+.vercel
+.git
+TestResults
+CELD_Test_Credentials_PRIVATE.txt

@@ -9,10 +9,46 @@ using Celd.Api.Security;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
+using Npgsql;
 
 var builder=WebApplication.CreateBuilder(args);
-builder.Services.AddDbContext<CeldDbContext>(o=>o.UseSqlite(
-    builder.Configuration.GetConnectionString("Celd") ?? "Data Source=celd.db;Cache=Shared;Default Timeout=15"));
+var databaseUrl = builder.Configuration["DATABASE_URL"];
+var usePostgres = !string.IsNullOrWhiteSpace(databaseUrl);
+if (builder.Configuration["VERCEL"] == "1" && !usePostgres)
+    throw new InvalidOperationException("DATABASE_URL is required on Vercel; local SQLite is not persistent there.");
+builder.Services.AddDbContext<CeldDbContext>(o =>
+{
+    if (usePostgres)
+    {
+        var uri = new Uri(databaseUrl!);
+        var credentials = uri.UserInfo.Split(':', 2);
+        var connection = new NpgsqlConnectionStringBuilder
+        {
+            Host = uri.Host, Port = uri.IsDefaultPort ? 5432 : uri.Port,
+            Database = Uri.UnescapeDataString(uri.AbsolutePath.TrimStart('/')),
+            Username = Uri.UnescapeDataString(credentials[0]),
+            Password = Uri.UnescapeDataString(credentials[1]),
+            SslMode = SslMode.VerifyFull, MaxPoolSize = 10
+        };
+        o.UseNpgsql(connection.ConnectionString);
+    }
+    else o.UseSqlite(builder.Configuration.GetConnectionString("Celd") ??
+        "Data Source=celd.db;Cache=Shared;Default Timeout=15");
+});
+if (usePostgres)
+    builder.Services.AddDataProtection().SetApplicationName("CELD")
+        .PersistKeysToDbContext<CeldDbContext>();
+// Vercel terminates TLS at its managed ingress; only enable forwarded headers there.
+if (builder.Configuration["VERCEL"] == "1")
+    builder.Services.Configure<ForwardedHeadersOptions>(o =>
+    {
+        o.ForwardedHeaders = ForwardedHeaders.XForwardedProto;
+        o.KnownNetworks.Clear();
+        o.KnownProxies.Clear();
+        o.ForwardLimit = 1;
+    });
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(o=>
     {
@@ -40,6 +76,7 @@ builder.Services.AddAntiforgery(o=>{ o.HeaderName="X-CSRF-TOKEN"; o.Cookie.Name=
 builder.Services.AddProblemDetails();
 
 var app=builder.Build();
+if (builder.Configuration["VERCEL"] == "1") app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseDefaultFiles();
 app.UseStaticFiles();
@@ -69,7 +106,10 @@ app.MapLending();
 app.MapGet("/api/health",()=>Results.Ok(new { status="healthy" }));
 if (app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists)
     app.MapFallbackToFile("index.html");
-await DbInitializer.InitializeAsync(app.Services,app.Configuration);
+// Provision the fresh hosted database explicitly once, not on every scaled instance.
+if (!usePostgres || args.Contains("--initialize-database"))
+    await DbInitializer.InitializeAsync(app.Services,app.Configuration);
+if (args.Contains("--initialize-database")) return;
 app.Run();
 
 public partial class Program { }
