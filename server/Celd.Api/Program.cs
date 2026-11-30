@@ -41,6 +41,13 @@ builder.Services.AddProblemDetails();
 
 var app=builder.Build();
 app.UseExceptionHandler();
+// Vercel external-origin rewrites must never cache private sessions, CSRF or reservation data.
+app.Use(async (ctx, next) =>
+{
+    if (ctx.Request.Path.StartsWithSegments("/api"))
+        ctx.Response.Headers.CacheControl = "no-store";
+    await next();
+});
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseAuthentication();
