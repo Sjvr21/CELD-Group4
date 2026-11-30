@@ -27,10 +27,13 @@ public static class DbInitializer
         var hasher = new PasswordHasher<UserAccount>();
         async Task AddUser(string key, string role, string email, string label)
         {
-            var pass = config[$"Seed:{key}Password"];
-            if (string.IsNullOrWhiteSpace(pass)) return;
-            if (pass.Length < 12) throw new InvalidOperationException($"Seed password for {key} must have at least 12 characters.");
+            // Existing accounts are preserved: a restart must not reset their passwords.
             if (await db.UserAccounts.AnyAsync(x => x.EmailNormalized == email.ToUpperInvariant())) return;
+            var pass = config[$"Seed:{key}Password"];
+            // DR-002: fail fast rather than silently boot with an incomplete required seed.
+            if (string.IsNullOrWhiteSpace(pass))
+                throw new InvalidOperationException($"Missing required seed password for {key}; provide it through secure configuration before first startup.");
+            if (pass.Length < 12) throw new InvalidOperationException($"Seed password for {key} must have at least 12 characters.");
             var user = new UserAccount { EmailNormalized=email.ToUpperInvariant(), DisplayName=label, Role=role };
             user.PasswordHash = hasher.HashPassword(user, pass);
             db.UserAccounts.Add(user);
