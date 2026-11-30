@@ -5,6 +5,32 @@
 **Actualizado:** 15 de noviembre de 2026.  
 **Estado general:** Implementación del backend y frontend compilada; pruebas automatizadas aprobadas en CI. **Aceptación integral pendiente** de validación manual, despliegue y ciertos criterios adicionales.
 
+## Actualización de auditoría — 30 de noviembre de 2026 (rama PR #1)
+
+El contenido histórico del **15-nov-2026** se conserva más abajo para trazar la evolución de evidencia; no representa ya la última ejecución conocida. La arquitectura original **Profile D** se mantiene en [ADR-001](ADR-001.md); [ADR-002](ADR-002.md) documenta la estrategia de concurrencia e historial atómico sin cambiarla.
+
+| Componente / criterio | Resultado observado | Evidencia y límite |
+|---|---|---|
+| Build, pruebas automáticas y publicación | **32 aprobadas / 0 fallidas / 0 omitidas**, ASP.NET Core + React compilados y artefactos cargados | [GitHub CI #46470612477](https://github.com/Sjvr21/CELD-Group4/actions/runs/46470612477), código de PR SHA `77836ae6f713f170bf933697052c30af0b82bc13`; commit final por validar |
+| AC-04 / BR-RES-002 / NFR-REL-001 | **Verificado en SQLite real**: dos Student simultáneos, un 201, un 409, un activo; índice UNIQUE | `FeatureIntegrationTests.cs`, AC04 |
+| AC-05 / BR-AUT-002 | **Verificado**: detalle/cancelación ajenos 404 y sin mutación | AC05 |
+| AC-07 / BR-AUT-003 | **Verificado en PR**: nuevo test rechaza Student/Visitor en `return` y cola Staff, además de pickup existente | `AC07_Student_and_visitor_cannot_return_or_open_staff_queue` |
+| AC-09 / BR-RES-003/006 | **Verificado**: transiciones inválidas y carreras sin segundo evento exitoso | AC09 + unit tests |
+| AC-10 / BR-RES-004 / NFR-REL-002 | **Verificado con SQLite real**: trigger falla History insert y transacción revierte | Dos AC10 |
+| DR-004 / FR-RES-007 | **Parcial adicional**: nuevo test confirma actor, secuencia y estados históricos; UTC en entorno desplegado por comprobar | `DR04_History_has_correct_actor_status_and_chronological_order` |
+| AC-14 / NFR-CI-001 | **Rojo→verde ejecutado**: prueba fallida deliberada removida, luego 32/32 aprobadas | [Rojo #46470316207](https://github.com/Sjvr21/CELD-Group4/actions/runs/46470316207) / [verde #46470582436](https://github.com/Sjvr21/CELD-Group4/actions/runs/46470582436) |
+| CI y Docker | **Actualizados en PR**: `npm ci`, TypeScript check, guard de checkout limpio y bases SQLite rastreadas | Requiere verificar run verde del último commit |
+| Respaldo SQLite versionado | **Eliminado del árbol actual de PR**, patrones en .gitignore | **No** se eliminó de commits públicos anteriores; revisar historia y posible exposición |
+| AC-11/12/13/15/16 | **No aceptación global acreditada**: navegador, testigo E2E, auditoría README, host/reinicio y tiempos locales | El equipo informó que funciona; faltan evidencias fechadas, URL/entorno y SHA verificables |
+
+**Estado de producción:** **NO APROBADO / AC-15 pendiente.** El SRS incluido aún figura como *"Proposed baseline — instructor approval required"* y falta la hoja de entorno y configuración del destino aprobado. La compilación, `dotnet publish`, tests integrados y testimonio de uso no equivalen a una operación desplegada y presenciada.
+
+**Análisis detallado:** [RELEASE_READINESS_2026-11-30.md](RELEASE_READINESS_2026-11-30.md); [RTM actualizado para PR](RTM.md). La rama de revisión no se debe fusionar hasta confirmar CI verde en el HEAD final y completar revisión de seguridad/documentación.
+
+---
+
+## Verificación histórica — 15 de noviembre de 2026
+
 ## 1. Evidencia ejecutada y reproducible
 
 | Elemento | Implementación disponible | Estado observado | Evidencia |
