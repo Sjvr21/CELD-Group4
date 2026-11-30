@@ -17,6 +17,8 @@
 
 > **Actualización adicional 30-nov-2026:** se corrigió la inicialización para rechazar una base nueva sin contraseñas de seed para cuentas requeridas (**DR-002 / 2.3**), preservando cuentas existentes. `SeedInitializationTests.cs` contiene `DR02_Fresh_database_refuses_missing_required_student_passwords`. [CI verde 33/33 — run 46471276449](https://github.com/Sjvr21/CELD-Group4/actions/runs/46471276449) en SHA `2adfe91e3ec5e553aff9db4012c3617a3dce1f48` registra **33 aprobadas / 0 fallidas / 0 omitidas** y build/frontend/publicación completos. La posterior modificación `Pooling=False` para la limpieza portable del test requiere su propio CI. No se infiere aprobación del profesor ni despliegue.
 
+> **AC-15 / despliegue Vercel (30-nov-2026):** Grupo 4 seleccionó **Vercel para el frontend React**, y conserva SQLite como base aprobada por el grupo. Se añadió `client/vercel.json` y [guía de despliegue](VERCEL_DEPLOYMENT.md). El backend ASP.NET Core necesita hospedaje separado con almacenamiento persistente SQLite; `/api` debe utilizar una regla de reescritura externa de Vercel. Se añadió protección HTTP `Cache-Control: no-store` y prueba correspondiente. **AC-15 no está ejecutado/validado en entorno desplegado** hasta observar host, autenticación, smoke, reinicio y evidencias.
+
 ## Matriz de requisitos y evidencia
 
 | SRS ID | Design / responsibility | Implementation location | Verification | Observed result | Verified revision |
