@@ -7,6 +7,8 @@
 
 ## Actualización de auditoría — 30 de noviembre de 2026 (rama PR #1)
 
+**Evidencia ejecutada más reciente para el cambio de seed:** [CI verde 33/33 — run 46471276449](https://github.com/Sjvr21/CELD-Group4/actions/runs/46471276449), SHA `2adfe91e3ec5e553aff9db4012c3617a3dce1f48`: **33 aprobadas / 0 fallidas / 0 omitidas**, pruebas en SQLite real; nueva prueba `DR02_Fresh_database_refuses_missing_required_student_passwords`. `DbInitializer.AddUser` ahora falla de forma explícita cuando faltan contraseñas iniciales de las cuentas requeridas; no cambia las contraseñas de usuarios existentes. No confundir este SHA con el último commit de documentación/revisión.
+
 El contenido histórico del **15-nov-2026** se conserva más abajo para trazar la evolución de evidencia; no representa ya la última ejecución conocida. La arquitectura original **Profile D** se mantiene en [ADR-001](ADR-001.md); [ADR-002](ADR-002.md) documenta la estrategia de concurrencia e historial atómico sin cambiarla.
 
 | Componente / criterio | Resultado observado | Evidencia y límite |
