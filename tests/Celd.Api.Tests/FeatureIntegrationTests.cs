@@ -256,4 +256,62 @@ public sealed class FeatureIntegrationTests
         Assert.Equal(Statuses.Returned,(await reopened.Reservations.FindAsync(r.Id))!.Status);
         Assert.Equal(3,await reopened.HistoryEvents.CountAsync(h=>h.ReservationId==r.Id));
     }
+
+    [Fact]
+    public async Task AC07_Student_and_visitor_cannot_return_or_open_staff_queue()
+    {
+        using var app = new TestApp();
+        using var student = await app.Student1();
+        using var visitor = app.Client();
+        var created = await Create(student, await FirstItem(student));
+
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await student.GetAsync("/api/staff/reservations")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await visitor.GetAsync("/api/staff/reservations")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await TestApp.Post(student, $"/api/staff/reservations/{created.Id}/return")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await TestApp.Post(visitor, $"/api/staff/reservations/{created.Id}/return")).StatusCode);
+
+        await using var db = app.Database();
+        Assert.Equal(Statuses.Reserved, (await db.Reservations.FindAsync(created.Id))!.Status);
+        Assert.Equal(1, await db.HistoryEvents.CountAsync(h => h.ReservationId == created.Id));
+    }
+
+    [Fact]
+    public async Task DR04_History_has_correct_actor_status_and_chronological_order()
+    {
+        using var app = new TestApp();
+        using var student = await app.Student1();
+        using var staff = await app.Staff();
+        var created = await Create(student, await FirstItem(student));
+        Assert.Equal(HttpStatusCode.OK,
+            (await TestApp.Post(staff, $"/api/staff/reservations/{created.Id}/pickup")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,
+            (await TestApp.Post(staff, $"/api/staff/reservations/{created.Id}/return")).StatusCode);
+
+        var detail = await staff.GetFromJsonAsync<ReservationQueries.ReservationDto>(
+            $"/api/reservations/{created.Id}");
+        Assert.NotNull(detail);
+        Assert.Equal(Statuses.Returned, detail.Status);
+        Assert.Equal(new[] { "Created", Statuses.CheckedOut, Statuses.Returned },
+            detail.History.Select(e => e.EventType).ToArray());
+        Assert.Equal(new[] { Statuses.Reserved, Statuses.CheckedOut, Statuses.Returned },
+            detail.History.Select(e => e.ResultingStatus).ToArray());
+
+        await using var db = app.Database();
+        var staffId = await db.UserAccounts.Where(x => x.Role == Roles.Staff)
+            .Select(x => x.Id).SingleAsync();
+        Assert.Equal(new[] { created.StudentId, staffId, staffId },
+            detail.History.Select(e => e.ActorUserId).ToArray());
+        Assert.All(detail.History, e =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(e.ActorName));
+            Assert.True(e.OccurredUtc > new DateTime(2020, 1, 1),
+                "History event must have a meaningful UTC timestamp.");
+        });
+        Assert.True(detail.History[0].OccurredUtc <= detail.History[1].OccurredUtc);
+        Assert.True(detail.History[1].OccurredUtc <= detail.History[2].OccurredUtc);
+    }
 }
