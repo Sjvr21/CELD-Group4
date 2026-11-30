@@ -323,8 +323,9 @@ public sealed class FeatureIntegrationTests
         using var csrf = await student.GetAsync("/api/auth/csrf");
         using var catalog = await student.GetAsync("/api/equipment");
         using var mine = await student.GetAsync("/api/reservations/mine");
-        Assert.Equal("no-store", csrf.Headers.CacheControl?.ToString());
-        Assert.Equal("no-store", catalog.Headers.CacheControl?.ToString());
-        Assert.Equal("no-store", mine.Headers.CacheControl?.ToString());
+        // Antiforgery may append "no-cache"; the invariant is that no-store is present.
+        Assert.Contains("no-store", csrf.Headers.CacheControl?.ToString() ?? "");
+        Assert.Contains("no-store", catalog.Headers.CacheControl?.ToString() ?? "");
+        Assert.Contains("no-store", mine.Headers.CacheControl?.ToString() ?? "");
     }
 }
