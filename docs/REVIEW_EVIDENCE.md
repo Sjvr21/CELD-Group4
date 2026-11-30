@@ -68,8 +68,9 @@ Audits are point-in-time package-database checks, not a security certification.
 Initial PostgreSQL fixture run failed 17 tests during duplicate cleanup; fixed
 idempotent disposal and reran successfully. Do not count that failed run as a pass.
 Both production deployment gates are configured to match build-test (sqlite) and
-build-test (postgres), blocking alias assignment. Observed release behavior still
-needs recording. Current review changes have not yet been deployed.
+build-test (postgres), blocking alias assignment. Both checks imported successful GitHub results for the deployed commit and
+production alias assignment succeeded; no bypass or force-promotion was used.
+A deliberately blocked production release was not attempted.
 
 ## Mandatory gaps and limits
 
@@ -77,8 +78,8 @@ needs recording. Current review changes have not yet been deployed.
   is NOT VERIFIED. Previous walkthroughs are not substituted for this revision.
 - Human witness of acceptance/deployed flow and second-person README setup remain
   pending. A written procedure or agent-run test is not a witness signature.
-- Deployed smoke for this revision, exact release SHA and production persistence
-  check remain pending until release.
+- Deployed smoke and persistence across replacement passed as recorded below;
+  a human-witnessed acceptance session remains pending.
 - Production database is PostgreSQL 18.7; local PostgreSQL was 16.15. CI passed against 18.7. Neon scaling/pooling/TLS behavior is not reproduced locally.
 - EnsureCreated cannot upgrade schemas. Backup/restore and rollback drills remain
   unperformed; schema changes require an explicit migration/recovery design.
@@ -106,3 +107,30 @@ what the status/version conditional update protects, why session identity overri
 request data, why CSRF is needed with cookies, why SQLite remains local, and what
 PostgreSQL CI proves versus what it does not. Be able to locate each rule in the
 feature handler, Data/CeldDbContext and tests. Explain the limits above honestly.
+
+## Deployed release verification
+
+Release source `0b27bc018443306e129d334ca866209f8c863285`, Vercel deployment
+`dpl_7S2REMXe8vwGUyhxvEfeRxXtM1Hv`, [production](https://celd-group4.vercel.app).
+Vercel reported READY with the production alias assigned. Main CI
+[46507193236](https://github.com/Sjvr21/CELD-Group4/actions/runs/46507193236)
+passed both jobs. Two Deployment Checks imported successful checks for the same
+commit (from review-branch run 46507018159); they match by SHA, not branch name.
+
+Agent-executed live smoke passed: three demo-account logins; reserve → pickup →
+return; duplicate reservation 409; other Student detail 404; Student pickup/return
+403; repeated return 409; returned item available; exactly three history events;
+UTC JSON markers; logout revocation; Secure/HttpOnly/SameSite=Lax cookies;
+no-store API responses and database readiness 200. Test reservation 5 remains
+Returned with its history; equipment was released and test sessions signed out.
+No production history was deleted. No credentials were logged or committed.
+
+Existing returned reservation 4 and its three history events were captured before
+the production replacement and compared after it: identical. This demonstrates
+persistence across a real deployment replacement, not a database outage or disaster
+recovery drill. [Machine-readable evidence](evidence/deployed-smoke.json).
+
+A Vercel query for error-level logs over the latest 10 minutes returned zero
+records. This is a bounded observation, not permanent monitoring. No log drain,
+alerting or restore drill was configured. Documentation commits after this release
+may have newer deployment SHAs; the tested application code is unchanged.

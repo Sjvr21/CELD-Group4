@@ -1,0 +1,46 @@
+{
+  "revision": "0b27bc018443306e129d334ca866209f8c863285",
+  "deploymentId": "dpl_7S2REMXe8vwGUyhxvEfeRxXtM1Hv",
+  "deploymentUrl": "https://celd-group4-q1uyw3xx9-sergi-b1ce.vercel.app",
+  "productionUrl": "https://celd-group4.vercel.app",
+  "state": "READY",
+  "aliasAssigned": true,
+  "ciRun": "https://github.com/Sjvr21/CELD-Group4/actions/runs/46507193236",
+  "smoke": {
+    "result": "PASS",
+    "workflow": "login,reserve,pickup,return",
+    "reservationId": 5,
+    "historyCount": 3,
+    "negativeStatuses": [
+      409,
+      404,
+      403,
+      403,
+      409
+    ],
+    "cookies": "Secure HttpOnly SameSite=Lax",
+    "apiCache": "no-store",
+    "ready": 200
+  },
+  "persistence": {
+    "check": "retained record across deployment replacement",
+    "reservationId": 4,
+    "historyCount": 3,
+    "result": "PASS"
+  },
+  "gates": [
+    {
+      "name": "CELD postgres regression",
+      "status": "completed",
+      "conclusion": "succeeded",
+      "externalUrl": "https://github.com/Sjvr21/CELD-Group4/actions/runs/46507018159/job/142159884481"
+    },
+    {
+      "name": "CELD sqlite regression",
+      "status": "completed",
+      "conclusion": "succeeded",
+      "externalUrl": "https://github.com/Sjvr21/CELD-Group4/actions/runs/46507018159/job/142159884046"
+    }
+  ],
+  "witness": "agent-executed; no human witness recorded"
+}

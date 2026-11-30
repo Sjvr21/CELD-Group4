@@ -92,3 +92,11 @@ shared with previews.
 
 `/api/health` is liveness; `/api/ready` checks the application database table.
 No alerting service or automatic backup verification has been configured.
+
+## Current review release
+
+`0b27bc018443306e129d334ca866209f8c863285` passed both CI providers, both Vercel
+Deployment Checks, deployed authentication/lending/negative-path smoke and record
+persistence across deployment replacement. See [deployed evidence](evidence/deployed-smoke.json).
+This is agent-executed verification; human witnessing and recovery drills remain
+outstanding. Later documentation-only commits do not change the tested application.
