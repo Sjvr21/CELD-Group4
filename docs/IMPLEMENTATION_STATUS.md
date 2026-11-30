@@ -7,6 +7,8 @@
 
 **Decisión actual de base de datos (Grupo 4, 30-nov-2026): SQLite aprobado por el equipo** como proveedor relacional de CELD con EF Core. No se requiere cambiar el proveedor: AC-04/AC-10 ya están basados en SQLite real. Esta confirmación del grupo no sustituye la hoja formal del entorno, aprobación del SRS o despliegue por el instructor.
 
+**Preparación para despliegue en Vercel (30-nov-2026):** se añadió `client/vercel.json` para Vite y [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) con instrucciones para React en Vercel y API ASP.NET/SQLite en un host independiente con volumen persistente. También se agregó protección de `Cache-Control: no-store` para `/api` y una prueba de regresión. **El deploy aún no ha ocurrido; AC-15 pendiente**. El test nuevo debe registrarse con la ejecución CI del commit correspondiente.
+
 ## Actualización de auditoría — 30 de noviembre de 2026 (rama PR #1)
 
 **Evidencia ejecutada más reciente para el cambio de seed:** [CI verde 33/33 — run 46471276449](https://github.com/Sjvr21/CELD-Group4/actions/runs/46471276449), SHA `2adfe91e3ec5e553aff9db4012c3617a3dce1f48`: **33 aprobadas / 0 fallidas / 0 omitidas**, pruebas en SQLite real; nueva prueba `DR02_Fresh_database_refuses_missing_required_student_passwords`. `DbInitializer.AddUser` ahora falla de forma explícita cuando faltan contraseñas iniciales de las cuentas requeridas; no cambia las contraseñas de usuarios existentes. No confundir este SHA con el último commit de documentación/revisión.
