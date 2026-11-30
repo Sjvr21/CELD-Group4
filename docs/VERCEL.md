@@ -1,6 +1,9 @@
 # Vercel deployment
 
-## Verification on 2026-11-30
+## Earlier deployment verification on 2026-11-30
+
+For the current engineering review, see [REVIEW_EVIDENCE.md](REVIEW_EVIDENCE.md).
+The observations below predate that review and are not evidence for its new SHA.
 
 - React production build: passed.
 - .NET Release build: passed (five existing test-project warnings).
@@ -60,10 +63,32 @@ backups, dependency directories, and test output from deployment artifacts.
 The Vercel project is connected to `Sjvr21/CELD-Group4`, production branch
 `main`. Pushing to `main` starts CELD CI and a Vercel production deployment.
 Pull requests run CI and create Vercel previews. CI uses `npm ci`, builds the
-client and API, runs the SQLite integration suite, and uploads test evidence
+client and API, runs SQLite and PostgreSQL 18.7 integration suites, and uploads test evidence
 and the published application.
 
-CI and Vercel run independently; CI is not currently a production release gate.
+Two project Deployment Checks now block production alias assignment until GitHub
+`build-test (sqlite)` and `build-test (postgres)` succeed for the deployed commit.
+Builds still run independently; production promotion is gated. Never force-promote
+around failed checks. Both jobs must keep these names or the checks must be updated.
 The Neon database is connected only to Production. Preview backend requests
 require a separately provisioned preview database; production data is not
 shared with previews.
+
+## Recovery and rollback
+
+1. Record the failing deployment URL/SHA and inspect sanitized build/runtime logs.
+2. For an application-only regression, select the previously verified production
+   deployment in Vercel and roll back, or use `npx vercel rollback <deployment-url>`
+   from the linked project after checking team/project. Then smoke-test that release.
+3. Rollback changes application traffic, not database data. These review changes
+   introduce no schema migration. Do not delete/reseed production to recover.
+4. For data loss or schema incompatibility, restore a reviewed Neon backup/branch
+   into an isolated target, verify retained history/relationships and application
+   compatibility, then explicitly switch the production connection and redeploy.
+   No backup restore drill has been executed; recovery time/data-loss targets are
+   not established. EnsureCreated is not a schema-upgrade strategy.
+5. Vercel rollback can disable automatic domain assignment; restore the intended
+   checked-release flow after recovery. Never bypass failed required checks.
+
+`/api/health` is liveness; `/api/ready` checks the application database table.
+No alerting service or automatic backup verification has been configured.

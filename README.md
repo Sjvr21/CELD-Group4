@@ -75,7 +75,8 @@ The checked-in launch profile selects Development mode and port **5050**.
 On first startup the API creates `celd.db`, six equipment items, and the
 accounts for which you supplied passwords. Keep this terminal running.
 
-Check http://127.0.0.1:5050/api/health — it should show `{"status":"healthy"}`.
+Check http://127.0.0.1:5050/api/ready — it should show `{"status":"ready"}`.
+`/api/health` checks the running process; `/api/ready` also queries the database.
 
 ### 4. Start the frontend — terminal 2
 
@@ -160,21 +161,25 @@ server/Celd.Api/
   Domain/                   Entities and transition rules
   Data/                     EF Core context and initial seed
   Security/                 Session validation and user identity
-tests/Celd.Api.Tests/       Unit and SQLite integration tests
+tests/Celd.Api.Tests/       Unit and real relational integration tests
 docs/                      Requirements, architecture, and test evidence
 ```
 
-SQLite is used locally and in the integration suite; hosted production uses
-PostgreSQL. Authorization, CSRF, legal status transitions, the one-active-
+SQLite is the default for local setup and regression tests. CI also runs the same
+suite against PostgreSQL 18.7, matching the hosted production version. Authorization, CSRF, legal status transitions, the one-active-
 reservation constraint, and transactional history remain enforced by the API.
 
 ## GitHub CI and deployment
 
 Pushes to `main` run GitHub Actions (build, tests, frontend build, artifacts)
-and automatically deploy the full app to Vercel. They run independently:
-CI is not currently a deployment gate. Never commit credentials or databases.
+and build the full app on Vercel. Two Vercel Deployment Checks require
+`build-test (sqlite)` and `build-test (postgres)` before assigning the production
+domain. Do not bypass failed checks. Never commit credentials or databases.
 
 See [deployment details](docs/VERCEL.md), [test plan](docs/TEST_PLAN.md), and
 [requirements traceability](docs/RTM.md) for detailed evidence and remaining
-course acceptance checks. Environment/provider approval remains subject to
-the instructor's environment sheet; deployment does not imply course approval.
+course acceptance checks. The team confirmed instructor approval for Vercel;
+no separate environment sheet was supplied. Deployment does not imply final course acceptance.
+
+For PostgreSQL test commands, exact results, known limitations and team defense
+notes, see [review evidence](docs/REVIEW_EVIDENCE.md) and [ADR-002](docs/ADR-002.md).

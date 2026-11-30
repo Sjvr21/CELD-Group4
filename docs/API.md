@@ -1,6 +1,6 @@
-# CELD API contract (planned, feature-oriented)
+# CELD API contract (implemented, feature-oriented)
 
-**Base path** `/api`; JSON camelCase; all errors use JSON ProblemDetails (`title`, `detail`, `status`) without secrets. Cookie authentication (`CELD.Session`); a user must call `GET /api/auth/csrf` and send returned `requestToken` in `X-CSRF-TOKEN` for **all POST** operations. Staff/Student role is derived only from validated signed/session data; never from an input role or studentId.
+**Base path** `/api`; JSON camelCase; controlled application errors use JSON ProblemDetails (`title`, `detail`, `status`) without secrets. Cookie authentication (`CELD.Session`); a user must call `GET /api/auth/csrf` and send returned `requestToken` in `X-CSRF-TOKEN` for **all POST** operations. Staff/Student role is derived only from validated signed/session data; never from an input role or studentId.
 
 | Verb/path | Access | Success / notes |
 |---|---|---|
@@ -18,7 +18,8 @@
 | `GET /staff/reservations` | Staff | All records, optional status filter |
 | `POST /staff/reservations/{id}/pickup` | Staff + CSRF | Reserved → CheckedOut; stale/invalid 409 |
 | `POST /staff/reservations/{id}/return` | Staff + CSRF | CheckedOut → Returned; stale/invalid 409 |
-| `GET /health` | Public | Health probe (not a substitute for acceptance testing) |
+| `GET /health` | Public | Process liveness; does not query the database |
+| `GET /ready` | Public | Queries an application table; 200 ready or sanitized 503 unavailable |
 
 Example reservation response shape:
 
@@ -40,3 +41,5 @@ Example reservation response shape:
 ```
 
 The example is illustrative; its IDs/timestamps are not observed test evidence.
+
+All API responses carry `Cache-Control: no-store`. Unexpected and malformed-request error shapes have not been exhaustively verified; do not infer acceptance from the documented shape alone.

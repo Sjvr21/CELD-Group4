@@ -11,11 +11,11 @@ flowchart TD
   ROLE --> LEN[Staff Queue / Pickup / Return features]
   RES --> TP[Transition policy: allowed states, CAS]
   LEN --> TP
-  RES --> EF[EF Core SQLite persistence]
+  RES --> EF[EF Core relational persistence]
   TP --> TX[Atomic mutation + History transaction]
   TX --> EF
   CAT --> EF
-  EF --> DB[(Relational SQLite database)]
+  EF --> DB[(SQLite local / PostgreSQL production)]
   DB --> UNIQUE[Filtered unique index: active reservation/item]
 ```
 
@@ -57,3 +57,11 @@ flowchart TD
 - `HistoryEvents`: reservation FK, resulting status, event type, acting user FK, UTC time; view chronological order by time and ID.
 
 **SRS limitation:** Does not mandate schema/availability storage strategy. This is an architectural choice, not a change in product requirements.
+
+## Documented evolution
+
+[ADR-001](ADR-001.md) preserves the original Profile D decision; [ADR-002](ADR-002.md)
+records the subsequent PostgreSQL deployment and verification changes. Production
+also stores ASP.NET Data Protection keys in `DataProtectionKeys`, sharing cookie
+protection across instances. Local SQLite setup remains self-contained. List API
+responses remain complete arrays; pagination is currently a frontend responsibility.

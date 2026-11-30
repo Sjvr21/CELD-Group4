@@ -2,7 +2,7 @@
 
 ## Evidence policy
 
-**Status on delivery: NOT RUN.** Creating tests or listing expected outcomes is NOT execution evidence. A tester must record command, UTC date, OS, runtime versions, DB provider/version, test run artifact, observed result, and Git SHA. `NFR-TEST`, `NFR-TRC`, AC-12, AC-14 and AC-15 are not passed without this evidence.
+**Current execution evidence: [REVIEW_EVIDENCE.md](REVIEW_EVIDENCE.md).** Creating tests or listing expected outcomes is NOT execution evidence. A tester must record command, UTC date, OS, runtime versions, DB provider/version, test run artifact, observed result, and Git SHA. `NFR-TEST`, `NFR-TRC`, AC-12, AC-14 and AC-15 are not passed without this evidence.
 
 ## Automated feature/integration tests
 
@@ -21,7 +21,7 @@ dotnet test tests/Celd.Api.Tests/Celd.Api.Tests.csproj \
   --filter 'FullyQualifiedName~AC04' --logger 'console;verbosity=detailed'
 ```
 
-It starts a **real, file-backed SQLite database** (not EF InMemory), two separately authenticated HTTP clients, synchronizes requests after CSRF setup, posts to reserve the same item, checks 201 + 409, counts exactly one persisted active record, and validates the physical UNIQUE index with a forbidden direct insert. If SQLite provider choice changes, rewrite and rerun these checks on the instructor-approved actual provider.
+It starts a **real, file-backed SQLite database** (not EF InMemory), two separately authenticated HTTP clients, synchronizes requests after CSRF setup, posts to reserve the same item, checks 201 + 409, counts exactly one persisted active record, and validates the physical UNIQUE index with a forbidden direct insert. The same checks also run on PostgreSQL with CELD_TEST_POSTGRES configured.
 
 **AC-10 mandatory relational failure-injection check:**
 
@@ -30,7 +30,7 @@ dotnet test tests/Celd.Api.Tests/Celd.Api.Tests.csproj \
   --filter 'FullyQualifiedName~AC10' --logger 'console;verbosity=detailed'
 ```
 
-The test creates a SQLite `BEFORE INSERT` trigger that raises an error when History Events are inserted. It then attempts a pickup and a new creation through real authenticated HTTP endpoints and verifies persisted status/events after failure: no partial accepted state. This is not a mocked transaction test.
+The test creates a provider-specific `BEFORE INSERT` trigger (SQLite RAISE or PostgreSQL PL/pgSQL RAISE EXCEPTION) that raises an error when History Events are inserted. It then attempts a pickup and a new creation through real authenticated HTTP endpoints and verifies persisted status/events after failure: no partial accepted state. This is not a mocked transaction test.
 
 **Negative cases:** unauthenticated access (401), unauthorized role (403), non-owner access/cancel (404 without disclosure), invalid item/status/filter (400/404), repeated and stale transitions (409), CSRF-less POST (400), double reservation (409), and History write failure (non-success with rollback).
 
@@ -47,7 +47,7 @@ The test creates a SQLite `BEFORE INSERT` trigger that raises an error when Hist
 7. Using keyboard only, complete sign-in, catalog search, reservation navigation, action and sign-out; confirm visible text status/errors and usable focus indication.
 8. Restart application and confirm previous reservations/events remain. Capture test operator, actual results, timestamps, exact SHA, screenshots or recorded logs (without secrets).
 
-## CI and deployment acceptance (not yet performed)
+## CI and deployment acceptance procedures (results recorded separately)
 
 - AC-13: fresh-clone README setup using approved SDK/Node/database, record observed build/test result.
 - AC-14: open a test branch that *deliberately* changes an assertion to fail; observe CI red job and retain URL/log. Restore assertion; observe CI green job and retain URL/log. Avoid publishing the intentionally failing revision as final.
@@ -57,3 +57,27 @@ The test creates a SQLite `BEFORE INSERT` trigger that raises an error when Hist
 ## Running checks without helper scripts
 
 Run `dotnet test` from the repository root to execute the automated unit and SQLite integration tests, including AC-04 and AC-10. For a manual smoke check, start the API with `dotnet run` from `server/Celd.Api`, start the frontend with `npm run dev` from `client`, and follow the five-minute manual test in [README.md](../README.md). Set up local account passwords with .NET user secrets as documented there. Record the results and commit revision. The manual smoke check does not replace the synchronized concurrency or forced-history-failure integration tests.
+
+## PostgreSQL production-provider suite
+
+Use a disposable localhost PostgreSQL instance. The account needs CREATEDB; use
+its maintenance database `postgres`. Never supply the production DATABASE_URL.
+For bash/zsh, replace the placeholders and run ordinary dotnet test:
+
+```sh
+CELD_TEST_POSTGRES='Host=127.0.0.1;Port=5432;Database=postgres;Username=<test-user>;Password=<local-test-password>;Pooling=false' dotnet test
+```
+
+For PowerShell set `$env:CELD_TEST_POSTGRES` to the same local connection string,
+then run `dotnet test`; remove that environment variable to return to SQLite.
+The fixture rejects remote hosts and creates random `celd_test_...` databases.
+CI provides PostgreSQL 18.7 automatically. CI's password is disposable test-only
+configuration, not a deployment credential. No helper scripts are required.
+
+## Full process restart procedure
+
+Run the README setup, complete reserve → pickup → return, record reservation ID
+and all three history events, stop the API process, restart using the same database,
+and read the same record. Verify status, actors, timestamps and event count remain
+unchanged. Test login/logout after restart. Record the SHA and actual observations;
+a DbContext reopen alone does not establish process restart persistence.

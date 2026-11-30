@@ -1,3 +1,12 @@
+# Current review status — 2026-11-30
+
+This file retains the previous review findings below as history. Current results,
+resolved issues and outstanding limitations are in [REVIEW_EVIDENCE.md](REVIEW_EVIDENCE.md)
+and the updated [RTM](RTM.md). Do not treat the older findings below as the current
+execution status. The original feature-module architecture is preserved.
+
+---
+
 # Estado de implementación y verificación — CELD Grupo 4
 
 **Grupo / perfil:** Grupo 4, perfil D — módulos y handlers por funcionalidad.  
