@@ -1,0 +1,480 @@
+{
+  "date": "2026-12-04",
+  "change": "CR-001",
+  "baseRevision": "56277149ab1473f7ba2ed2a063e79ee65ed71232",
+  "revisionScope": "Uncommitted local working tree, not a deployed or CI revision",
+  "frontendBuild": "npm run build succeeded",
+  "postgresVersion": "16.15 (Homebrew)",
+  "productionVerified": false,
+  "browserVerified": false,
+  "providers": {
+    "sqlite": {
+      "counters": {
+        "total": "39",
+        "executed": "39",
+        "passed": "39",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "tests": [
+        {
+          "name": "Celd.Api.Tests.ReservationPolicyTests.CR001_Concurrent_distinct_items_cannot_exceed_student_quota",
+          "outcome": "Passed",
+          "duration": "00:00:00.4990472"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.DR05_Records_persist_across_dbcontext_reopen",
+          "outcome": "Passed",
+          "duration": "00:00:00.3666277"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC04_Physical_unique_index_prevents_bypassing_handler",
+          "outcome": "Passed",
+          "duration": "00:00:00.3783687"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Cancelled\", to: \"CheckedOut\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000005"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Reserved\", to: \"Returned\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000004"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC04_Concurrent_http_requests_real_provider_at_most_one_active",
+          "outcome": "Passed",
+          "duration": "00:00:00.4967052"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Returned\", to: \"Returned\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000014"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_all_and_only_legal_transitions_are_permitted(from: \"Reserved\", to: \"CheckedOut\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000009"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.Security_headers_readiness_and_asset_uniqueness",
+          "outcome": "Passed",
+          "duration": "00:00:01.0572906"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.Student_identity_cannot_be_spoofed_and_passwords_are_hashed",
+          "outcome": "Passed",
+          "duration": "00:00:00.3906529"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_all_and_only_legal_transitions_are_permitted(from: \"Reserved\", to: \"Cancelled\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000591"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"CheckedOut\", to: \"Cancelled\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000004"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Cancelled\", to: \"Cancelled\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0015068"
+        },
+        {
+          "name": "Celd.Api.Tests.ReservationPolicyTests.CR001_Concurrent_expiry_and_pickup_record_only_one_expiration",
+          "outcome": "Passed",
+          "duration": "00:00:01.4224167"
+        },
+        {
+          "name": "Celd.Api.Tests.PerformanceTest.AC16_Fifty_items_and_hundred_historical_reservations_meet_two_second_bound",
+          "outcome": "Passed",
+          "duration": "00:00:01.2480658"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Reserved\", to: \"Reserved\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000624"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC08_Return_releases_and_new_reservation_succeeds",
+          "outcome": "Passed",
+          "duration": "00:00:00.3793865"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC06_Cancel_releases_item_and_preserves_past_history",
+          "outcome": "Passed",
+          "duration": "00:00:00.4353163"
+        },
+        {
+          "name": "Celd.Api.Tests.ReservationPolicyTests.CR001_Failed_expiration_history_rolls_back_all_changes",
+          "outcome": "Passed",
+          "duration": "00:00:00.3825266"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_all_and_only_legal_transitions_are_permitted(from: \"CheckedOut\", to: \"Returned\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000513"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC07_Only_staff_can_pick_up_and_queue_filters_by_status",
+          "outcome": "Passed",
+          "duration": "00:00:00.3292234"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC02_Invalid_credentials_logout_and_ended_session_refused",
+          "outcome": "Passed",
+          "duration": "00:00:00.3570916"
+        },
+        {
+          "name": "Celd.Api.Tests.ReservationPolicyTests.CR001_Quota_counts_checked_out_and_cancel_return_release_slots",
+          "outcome": "Passed",
+          "duration": "00:00:00.3461478"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC10_Forced_history_insert_failure_rolls_back_status_change_real_provider",
+          "outcome": "Passed",
+          "duration": "00:00:00.3244526"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"CheckedOut\", to: \"CheckedOut\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000004"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC09_Invalid_repeated_and_stale_transitions_do_not_append_history",
+          "outcome": "Passed",
+          "duration": "00:00:00.3348609"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.API_Requires_csrf_on_all_mutating_requests_even_login",
+          "outcome": "Passed",
+          "duration": "00:00:00.2961742"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC01_Public_catalog_search_category_empty_and_not_found",
+          "outcome": "Passed",
+          "duration": "00:00:00.2887628"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Returned\", to: \"Reserved\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000010"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC03_Create_sets_reserved_and_availability_false_with_history",
+          "outcome": "Passed",
+          "duration": "00:00:00.2807181"
+        },
+        {
+          "name": "Celd.Api.Tests.ReservationPolicyTests.CR001_Deadline_boundary_expiration_is_atomic_and_idempotent",
+          "outcome": "Passed",
+          "duration": "00:00:00.3908340"
+        },
+        {
+          "name": "Celd.Api.Tests.ReservationPolicyTests.CR001_Expiration_releases_quota_and_does_not_affect_other_students",
+          "outcome": "Passed",
+          "duration": "00:00:00.4151527"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC05_Ownership_isolated_student_cannot_read_or_cancel_other",
+          "outcome": "Passed",
+          "duration": "00:00:00.3672736"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC10_Forced_creation_history_failure_leaves_no_partial_reservation",
+          "outcome": "Passed",
+          "duration": "00:00:00.3971333"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Cancelled\", to: \"Reserved\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000006"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Returned\", to: \"CheckedOut\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000006"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC09_Concurrent_cancel_and_pickup_only_one_transition_commits",
+          "outcome": "Passed",
+          "duration": "00:00:00.3242100"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.API_Validation_missing_id_and_staff_cannot_create_reservations",
+          "outcome": "Passed",
+          "duration": "00:00:00.4142379"
+        },
+        {
+          "name": "Celd.Api.Tests.ReservationPolicyTests.CR001_Expired_pickup_rejected_checked_out_never_expires",
+          "outcome": "Passed",
+          "duration": "00:00:00.3814096"
+        }
+      ],
+      "performance": [
+        "Local provider=SQLite; items>=50; historical reservations=100; after warm-up; catalog_ms=1.3; staff_list_ms=5.3; environment=Unix 26.6.2"
+      ]
+    },
+    "postgres": {
+      "counters": {
+        "total": "39",
+        "executed": "39",
+        "passed": "39",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "tests": [
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"CheckedOut\", to: \"CheckedOut\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000027"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Returned\", to: \"Reserved\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000005"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC07_Only_staff_can_pick_up_and_queue_filters_by_status",
+          "outcome": "Passed",
+          "duration": "00:00:00.5763539"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.API_Validation_missing_id_and_staff_cannot_create_reservations",
+          "outcome": "Passed",
+          "duration": "00:00:00.5084681"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC05_Ownership_isolated_student_cannot_read_or_cancel_other",
+          "outcome": "Passed",
+          "duration": "00:00:00.5909835"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Returned\", to: \"CheckedOut\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000007"
+        },
+        {
+          "name": "Celd.Api.Tests.PerformanceTest.AC16_Fifty_items_and_hundred_historical_reservations_meet_two_second_bound",
+          "outcome": "Passed",
+          "duration": "00:00:01.8955817"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Cancelled\", to: \"Cancelled\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0019259"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.API_Requires_csrf_on_all_mutating_requests_even_login",
+          "outcome": "Passed",
+          "duration": "00:00:00.4400200"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC09_Invalid_repeated_and_stale_transitions_do_not_append_history",
+          "outcome": "Passed",
+          "duration": "00:00:00.5844863"
+        },
+        {
+          "name": "Celd.Api.Tests.ReservationPolicyTests.CR001_Expired_pickup_rejected_checked_out_never_expires",
+          "outcome": "Passed",
+          "duration": "00:00:00.6162806"
+        },
+        {
+          "name": "Celd.Api.Tests.ReservationPolicyTests.CR001_Expiration_releases_quota_and_does_not_affect_other_students",
+          "outcome": "Passed",
+          "duration": "00:00:00.6274644"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC10_Forced_history_insert_failure_rolls_back_status_change_real_provider",
+          "outcome": "Passed",
+          "duration": "00:00:00.5585838"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.DR05_Records_persist_across_dbcontext_reopen",
+          "outcome": "Passed",
+          "duration": "00:00:00.6141366"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"CheckedOut\", to: \"Cancelled\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000004"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC09_Concurrent_cancel_and_pickup_only_one_transition_commits",
+          "outcome": "Passed",
+          "duration": "00:00:00.5380264"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC02_Invalid_credentials_logout_and_ended_session_refused",
+          "outcome": "Passed",
+          "duration": "00:00:00.5863742"
+        },
+        {
+          "name": "Celd.Api.Tests.ReservationPolicyTests.CR001_Concurrent_expiry_and_pickup_record_only_one_expiration",
+          "outcome": "Passed",
+          "duration": "00:00:01.9140790"
+        },
+        {
+          "name": "Celd.Api.Tests.ReservationPolicyTests.CR001_Deadline_boundary_expiration_is_atomic_and_idempotent",
+          "outcome": "Passed",
+          "duration": "00:00:00.5816977"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Cancelled\", to: \"CheckedOut\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000004"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC03_Create_sets_reserved_and_availability_false_with_history",
+          "outcome": "Passed",
+          "duration": "00:00:00.5031636"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Returned\", to: \"Returned\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000017"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Reserved\", to: \"Returned\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000008"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_all_and_only_legal_transitions_are_permitted(from: \"Reserved\", to: \"Cancelled\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000627"
+        },
+        {
+          "name": "Celd.Api.Tests.ReservationPolicyTests.CR001_Concurrent_distinct_items_cannot_exceed_student_quota",
+          "outcome": "Passed",
+          "duration": "00:00:00.5736129"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC06_Cancel_releases_item_and_preserves_past_history",
+          "outcome": "Passed",
+          "duration": "00:00:00.5874793"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC04_Concurrent_http_requests_real_provider_at_most_one_active",
+          "outcome": "Passed",
+          "duration": "00:00:00.5453530"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Reserved\", to: \"Reserved\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000710"
+        },
+        {
+          "name": "Celd.Api.Tests.ReservationPolicyTests.CR001_Failed_expiration_history_rolls_back_all_changes",
+          "outcome": "Passed",
+          "duration": "00:00:00.5667229"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_all_and_only_legal_transitions_are_permitted(from: \"Reserved\", to: \"CheckedOut\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000008"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC04_Physical_unique_index_prevents_bypassing_handler",
+          "outcome": "Passed",
+          "duration": "00:00:00.4973972"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.Security_headers_readiness_and_asset_uniqueness",
+          "outcome": "Passed",
+          "duration": "00:00:01.6513761"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.Student_identity_cannot_be_spoofed_and_passwords_are_hashed",
+          "outcome": "Passed",
+          "duration": "00:00:00.6077661"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_all_and_only_legal_transitions_are_permitted(from: \"CheckedOut\", to: \"Returned\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000468"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC01_Public_catalog_search_category_empty_and_not_found",
+          "outcome": "Passed",
+          "duration": "00:00:00.4271786"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC10_Forced_creation_history_failure_leaves_no_partial_reservation",
+          "outcome": "Passed",
+          "duration": "00:00:00.5134294"
+        },
+        {
+          "name": "Celd.Api.Tests.ReservationPolicyTests.CR001_Quota_counts_checked_out_and_cancel_return_release_slots",
+          "outcome": "Passed",
+          "duration": "00:00:00.6474333"
+        },
+        {
+          "name": "Celd.Api.Tests.FeatureIntegrationTests.AC08_Return_releases_and_new_reservation_succeeds",
+          "outcome": "Passed",
+          "duration": "00:00:00.6759096"
+        },
+        {
+          "name": "Celd.Api.Tests.LifecycleUnitTests.BR_RES_003_illegal_transitions_are_rejected(from: \"Cancelled\", to: \"Reserved\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000004"
+        }
+      ],
+      "performance": [
+        "Local provider=PostgreSQL; items>=50; historical reservations=100; after warm-up; catalog_ms=13.0; staff_list_ms=49.1; environment=Unix 26.6.2"
+      ]
+    }
+  },
+  "sourceSha256": {
+    "client/src/App.tsx": "deed98a8e79112865f9771365911f718bac3dc2f3a5fbdaa3ad19094cb99fdae",
+    "client/src/api.ts": "da4949cc43a73f852919aa0e21c64a4720953a1eee0843185b788c365b764818",
+    "client/src/main.tsx": "675f971d60ec5f070078ab26abb9654821710acbacdd4ad5e171e2b1a3296db8",
+    "server/Celd.Api/Celd.Api.csproj": "0a7c2963e26201360c06f4e3435b52ae461cfb9eabd1bb0e4ca8e46e01d01f95",
+    "server/Celd.Api/Common/ApiErrors.cs": "f7edf3b96be2eba5a1bf72371d0dce5e64cabbc57ab8dc7b3d05cc10bdad1f08",
+    "server/Celd.Api/Data/CeldDbContext.cs": "e47f02a15dd73ad44c985ec774c9a3f7d5c57b7e2361af06a1faf4fc54998efd",
+    "server/Celd.Api/Data/DbInitializer.cs": "0c59c5a2dfd29ead70f1ad0865b0352e2652f7fe115c2d6a804dca323e723458",
+    "server/Celd.Api/Domain/Entities.cs": "9c362315c062de56295a8739b9df422d1a51bef0cbf6a2f0932db7ffe48259e1",
+    "server/Celd.Api/Domain/ReservationLifecycle.cs": "b1989163ebea9c91d6a06ad205b02095da4a046f032f92c7769b0385561722f0",
+    "server/Celd.Api/Features/Authentication/AuthEndpoints.cs": "7d1da0ee2ed5fb176cfa7e0e2b90e5a48da910ad19420e5ef5b6d7cb0eab4252",
+    "server/Celd.Api/Features/Catalog/CatalogEndpoints.cs": "c78625e076375476c4a59b3e420356b2b77322294c4402c94422dbaed044a1e7",
+    "server/Celd.Api/Features/Lending/LendingEndpoints.cs": "91f51023b528fc8a1cf298227dc7d876db96121ad648e90a213dd148f612d4e5",
+    "server/Celd.Api/Features/Reservations/CreateReservation.cs": "37b236ef20b41355b166834c21a499c37ea9b43e882ca3c52aa8ec51a243c1fd",
+    "server/Celd.Api/Features/Reservations/ReservationEndpoints.cs": "28a77aae217f632d2135c4510d324adcf084e8777ed4921b97d2a997a9406c22",
+    "server/Celd.Api/Features/Reservations/ReservationPolicy.cs": "1d3bf794eeb5f12c8c6a3e296fcb4d4e08616be4b62ce7c0b6f0d77f1023370c",
+    "server/Celd.Api/Features/Reservations/ReservationQueries.cs": "efe1939e0f898a843950886b831a14671b196c1ab06714ebd0f4d764c86fc9c0",
+    "server/Celd.Api/Features/Reservations/ReservationTransitions.cs": "d9fbc65a9c4d15527a100750cb654345669f42423e9ddc88710a7e53c4ab1f5e",
+    "server/Celd.Api/Program.cs": "010a3c43c5df59500344f40d7ce114605a1dd8154ed5400fcafd37ba399238d6",
+    "server/Celd.Api/Security/CurrentActor.cs": "c86088c7bcb330ef5dc8738e258acf6522204749006094c67a0e6c2416a8837b",
+    "server/Celd.Api/Security/SessionValidator.cs": "45674ab8b09a41c9af3951b06aa2ab534e0db1febfb594a06fb5ec3dc616ef76",
+    "tests/Celd.Api.Tests/Celd.Api.Tests.csproj": "a363c7e4122083c234201fb172d041dbacfc82bb0c6e513d720d3c438ee2fd35",
+    "tests/Celd.Api.Tests/FeatureIntegrationTests.cs": "b5ecf9fa0638c3f37135cfe8326dcc9ec3f73aa778ebb4e5576b171e11cd0e79",
+    "tests/Celd.Api.Tests/LifecycleUnitTests.cs": "fc6307bbc9d05dda5c297ff7c822e76dd25437f0c113101f89e52ecc9b13e7f5",
+    "tests/Celd.Api.Tests/PerformanceTest.cs": "944682dea6a8a9ce9436344697a2d51348182adb4e4a379e08ae97b00c25fad0",
+    "tests/Celd.Api.Tests/ReservationPolicyTests.cs": "1b90b3e65cc20da14605152fbb3cce1a3f599f2a3d06de38cbbcae8264904e4d",
+    "tests/Celd.Api.Tests/TestApp.cs": "f216627da9c6e938af1d26656e87a7848de8584756506c22443c4f5e698b7ded"
+  }
+}

@@ -107,6 +107,17 @@ app.Use(async (ctx,next)=>
     }
     await next();
 });
+// Lazy expiration: no background timer required on scaled/serverless hosting.
+// GETs expose current availability; writes also recheck under the database lock.
+app.Use(async (ctx, next) =>
+{
+    if (HttpMethods.IsGet(ctx.Request.Method) &&
+        (ctx.Request.Path.StartsWithSegments("/api/equipment") ||
+         ctx.Request.Path.StartsWithSegments("/api/reservations") ||
+         ctx.Request.Path.StartsWithSegments("/api/staff/reservations")))
+        await ReservationPolicy.Refresh(ctx.RequestServices.GetRequiredService<CeldDbContext>());
+    await next();
+});
 app.MapAuth();
 app.MapCatalog();
 app.MapReservations();

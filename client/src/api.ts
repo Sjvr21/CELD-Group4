@@ -5,7 +5,7 @@ export interface Equipment { id:number; assetCode:string; name:string; category:
 export interface HistoryEvent { id:number; eventType:string; resultingStatus:Status; actorUserId:number; actorName:string; occurredUtc:string }
 export interface Reservation {
   id:number; equipmentId:number; assetCode:string; equipmentName:string; studentId:number;
-  studentName:string; status:Status; createdUtc:string; history:HistoryEvent[];
+  studentName:string; status:Status; createdUtc:string; pickupDeadlineUtc:string; history:HistoryEvent[];
 }
 export class ApiFailure extends Error {
   constructor(public status:number, message:string) { super(message); this.name = 'ApiFailure'; }

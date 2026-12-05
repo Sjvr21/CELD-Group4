@@ -192,7 +192,10 @@ export default function App() {
           </div>
           {loading ? <p className="empty" role="status">Loading reservations…</p> : filteredReservations.length === 0 ? <div className="empty"><h3>{loadError ? 'Reservations could not be loaded' : 'No reservations here yet'}</h3><p>{loadError ? 'Use Refresh to try again.' : status ? 'Choose another status to see more activity.' : 'Reserve an available item from the equipment catalog.'}</p></div> :
             <div className="reservation-list">{filteredReservations.slice(start, start + pageSize).map(record => <article className="reservation-card" key={record.id}>
-              <div className="reservation-main"><div className="item-content"><p className="item-meta">#{record.id} / {record.assetCode}</p><h3>{record.equipmentName}</h3><p className="description">{user?.role === 'Staff' ? `${record.studentName} · ` : ''}{dateTime(record.createdUtc)}</p></div>
+              <div className="reservation-main"><div className="item-content"><p className="item-meta">#{record.id} / {record.assetCode}</p><h3>{record.equipmentName}</h3><p className="description">{user?.role === 'Staff' ? `${record.studentName} · ` : ''}{dateTime(record.createdUtc)}</p>
+                {record.status === 'Reserved' && <p className="description">Collect before {dateTime(record.pickupDeadlineUtc)}. Uncollected reservations expire automatically.</p>}
+                {record.history.some(event => event.eventType === 'Expired') && <p className="description">Expired: not collected within 3 days. Equipment released.</p>}
+              </div>
                 <div className="item-actions"><span className={`badge ${record.status === 'Reserved' || record.status === 'CheckedOut' ? 'active' : 'unavailable'}`}>{statuses[record.status]}</span>
                   {user?.role === 'Student' && record.status === 'Reserved' && <button className="secondary" disabled={disabled} aria-label={`Cancel reservation ${record.id}`} onClick={() => void act(`/reservations/${record.id}/cancel`, `Reservation #${record.id} cancelled.`)}>Cancel reservation</button>}
                   {user?.role === 'Staff' && record.status === 'Reserved' && <button disabled={disabled} aria-label={`Record pickup for reservation ${record.id}`} onClick={() => void act(`/staff/reservations/${record.id}/pickup`, `Pickup recorded for #${record.id}.`)}>Record pickup</button>}
@@ -204,7 +207,7 @@ export default function App() {
         </>}
         {!loading && <Pagination total={total} page={page} size={pageSize} onPage={isCatalog ? setCatalogPage : setReservationPage} onSize={size => { setPageSize(size); setCatalogPage(1); setReservationPage(1); }}/>}
       </section>
-      <footer><span>CELD · Campus Equipment Lending Desk</span><span>One item, one active reservation. Staff handle pickup and return.</span></footer>
+      <footer><span>CELD · Campus Equipment Lending Desk</span><span>Up to 3 active reservations per student, including checked-out items. Collect within 3 days (72 hours).</span></footer>
     </main>
   </div>;
 }

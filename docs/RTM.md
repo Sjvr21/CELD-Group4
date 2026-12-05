@@ -1,5 +1,14 @@
 # Requirements Traceability Matrix — Group 4 / Profile D
 
+## Actualización de verificación humana — 2026-12-04
+
+Sergio Velez confirmó en la conversación que completó la verificación humana y que todo estaba correcto en los entornos **local y desplegado**, el 4 de diciembre de 2026 (America/Puerto_Rico).
+
+Procedencia: declaración del integrante, no observación directa del agente. Esta confirmación reemplaza la afirmación general anterior de que no había verificación humana reportada. Confirmación posterior de Sergio: comprobó todos los puntos de la lista consultada: teclado y estados de pantalla, inicio de sesión → reserva → entrega → devolución, rechazo de operación sin permiso, persistencia e instalación siguiendo README. Resultado global informado: correcto. AC-11 y la parte humana de AC-12/13/15 cuentan ahora con confirmación del integrante. No se aportaron capturas, resultados detallados por paso ni SHA probado; no se presume un ensayo de recuperación ni una nueva medición de rendimiento. La vinculación con la revisión final exacta permanece pendiente.
+
+Registro: `docs/evidence/day7-human-verification.json`.
+
+
 Updated 2026-11-30. Baseline: team-attested approved SRS v1.1.1. No newer feedback,
 revised ADR or separate environment sheet supplied. Vercel approval reported by team.
 
@@ -86,3 +95,11 @@ not passes. Human witness, visual/keyboard and operational gaps remain explicit.
 Mandatory gaps remain acceptance work; optional scaling and operations recommendations are separated in REVIEW_EVIDENCE.md. No blanket production-ready or course-complete claim is made.
 
 Deployed evidence: [deployed-smoke.json](evidence/deployed-smoke.json), revision `0b27bc018443306e129d334ca866209f8c863285`. Browser/human acceptance is still partial.
+
+## Auditoría de cierre Día 7 — 2026-12-04
+
+Ver [auditoría de los 16 criterios](DAY7_AUDIT.md) y [evidencia nueva](evidence/day7-verification.json). Revisión remota auditada: `ea233c213711d69355da7dc618aa3a824b726582`; solo cambia un encabezado README frente a `5627714`. Clon limpio: 32/32 SQLite y frontend build correctos. CI final [46511807433](https://github.com/Sjvr21/CELD-Group4/actions/runs/46511807433): ambos proveedores correctos. No se repitió PostgreSQL local ni smoke completo de producción. SHA desplegado actual no confirmado. Los estados parciales y no verificados anteriores NO se elevan a PASS por esta actualización. AC-15 tiene evidencia histórica en `0b27bc0`, aunque su fila anterior deje la revisión en blanco; todavía falta aceptación final presenciada.
+
+## Extensión local CR-001 — cuota y vencimiento
+
+[CR-001](CR-001.md) añade BR-QUO-001 y BR-EXP-001–003 y su tabla AC-Q01/Q02 y AC-E01–E05. Implementación: ReservationPolicy, CreateReservation, ReservationTransitions; contrato ReservationQueries; frontend App.tsx/api.ts. Evidencia: [policy-verification.json](evidence/policy-verification.json). Perfil D conservado en ADR-003. Esta extensión requiere nueva aceptación humana y verificación de release: la confirmación anterior de Sergio no se reutiliza como prueba de funciones recién añadidas.

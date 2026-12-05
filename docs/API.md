@@ -43,3 +43,7 @@ Example reservation response shape:
 The example is illustrative; its IDs/timestamps are not observed test evidence.
 
 All API responses carry `Cache-Control: no-store`. Unexpected and malformed-request error shapes have not been exhaustively verified; do not infer acceptance from the documented shape alone.
+
+## CR-001 local extension
+
+Reservation responses add `pickupDeadlineUtc` (CreatedUtc + 72 hours). POST /api/reservations returns 409 when the student already has three active records, including CheckedOut. Pickup at/after deadline returns 409. Expiration produces status Cancelled and history event Expired with system actor; lists/catalog process due expirations before responding. Existing permissions and CSRF remain required. No new public endpoint or arbitrary status mutation was added.

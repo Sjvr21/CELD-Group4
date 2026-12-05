@@ -24,3 +24,9 @@ TestResults/
 
 # TypeScript build cache
 *.tsbuildinfo
+
+# Local presentation and study materials (not published)
+/presentacion/
+*.pptx
+*.ppt
+*.odp

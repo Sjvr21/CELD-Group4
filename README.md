@@ -183,3 +183,9 @@ no separate environment sheet was supplied. Deployment does not imply final cour
 
 For PostgreSQL test commands, exact results, known limitations and team defense
 notes, see [review evidence](docs/REVIEW_EVIDENCE.md) and [ADR-002](docs/ADR-002.md).
+
+## Reservation policy — approved local extension (CR-001)
+
+Each student may hold up to **3 active reservations**, including checked-out equipment. Collect a pending reservation within **3 days (72 hours)** of creation. At/after that deadline it is cancelled automatically with an `Expired` history event when the catalog/reservations are next accessed or an operation is attempted. Refresh the screen to see current state. Already checked-out equipment never expires automatically.
+
+Existing pending reservations older than 72 hours are affected on next access. No database deletion or schema migration is required; the deadline uses the existing creation timestamp. See [change request](docs/CR-001.md) and [architecture decision](docs/ADR-003.md). This local extension has not yet been deployed. Run `dotnet test` for regression and new policy tests.

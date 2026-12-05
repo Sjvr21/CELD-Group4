@@ -41,7 +41,7 @@ public static class AuthEndpoints
             var user=await db.UserAccounts.SingleOrDefaultAsync(x=>x.EmailNormalized==key);
             // Do not disclose which credential was wrong; never log entered passwords.
             var hasher=new PasswordHasher<UserAccount>();
-            if (user is null || hasher.VerifyHashedPassword(user,user.PasswordHash,request.Password)==PasswordVerificationResult.Failed)
+            if (user is null || key == "SYSTEM-EXPIRATION@CELD.INVALID" || hasher.VerifyHashedPassword(user,user.PasswordHash,request.Password)==PasswordVerificationResult.Failed)
                 return Results.Problem(statusCode:401,title:"Invalid credentials",detail:"Email or password is incorrect.");
             var session=new LoginSession { UserAccountId=user.Id, ExpiresUtc=DateTime.UtcNow.AddHours(8) };
             db.LoginSessions.Add(session);
