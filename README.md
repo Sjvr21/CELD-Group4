@@ -72,7 +72,7 @@ dotnet run
 ```
 
 The checked-in launch profile selects Development mode and port **5050**.
-On first startup the API creates `celd.db`, six equipment items, and the
+On first startup the API creates `celd.db`, 16 equipment items, and the
 accounts for which you supplied passwords. Keep this terminal running.
 
 Check http://127.0.0.1:5050/api/ready — it should show `{"status":"ready"}`.
@@ -117,7 +117,7 @@ npm run build
 1. Browse equipment without signing in. Type a search, choose a category, or
    select **Available only**; results update immediately.
 2. Leave all filters clear. With **5 per page**, use **Next** to see item 6.
-   Change the page size to 10 to see all six items together.
+   Change the page size to 20 to see all 16 seeded items together.
 3. Sign in as Student 1 and click **Reserve** beside an available item.
 4. Open **My reservations**. The new record should say **Awaiting pickup**.
    You can cancel it here, or leave it reserved for the next step.
@@ -189,3 +189,7 @@ notes, see [review evidence](docs/REVIEW_EVIDENCE.md) and [ADR-002](docs/ADR-002
 Each student may hold up to **3 active reservations**, including checked-out equipment. Collect a pending reservation within **3 days (72 hours)** of creation. At/after that deadline it is cancelled automatically with an `Expired` history event when the catalog/reservations are next accessed or an operation is attempted. Refresh the screen to see current state. Already checked-out equipment never expires automatically.
 
 Existing pending reservations older than 72 hours are affected on next access. No database deletion or schema migration is required; the deadline uses the existing creation timestamp. See [change request](docs/CR-001.md) and [architecture decision](docs/ADR-003.md). This local extension has not yet been deployed. Run `dotnet test` for regression and new policy tests.
+
+Staff can search the Lending desk by student name, equipment name or asset code. Search updates while typing, combines with the status filter and resets pagination to the first page. It filters already-authorized records in the browser; it does not change API permissions or add server-side pagination.
+
+Database initialization adds missing demo equipment by unique asset code without overwriting existing items or deleting reservations. The expanded catalog has 16 seeded items. Hosted databases require an explicit initialization step; a frontend deployment alone does not add inventory.

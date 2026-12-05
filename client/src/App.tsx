@@ -36,6 +36,7 @@ export default function App() {
   const [category, setCategory] = useState('');
   const [availableOnly, setAvailableOnly] = useState(false);
   const [status, setStatus] = useState('');
+  const [lendingSearch, setLendingSearch] = useState('');
   const [catalogPage, setCatalogPage] = useState(1);
   const [reservationPage, setReservationPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
@@ -95,7 +96,7 @@ export default function App() {
     event.preventDefault(); setBusy(true); setLoginError(''); setError(''); setNotice('');
     try {
       const actor = await api.post<User>('/auth/login', { email, password });
-      setUser(actor); setPassword(''); setStatus(''); setReservationPage(1);
+      setUser(actor); setPassword(''); setStatus(''); setLendingSearch(''); setReservationPage(1);
       setView(actor.role === 'Staff' ? 'reservations' : 'catalog');
       setNotice(`Welcome, ${actor.displayName}.`);
       await refresh(actor);
@@ -108,7 +109,7 @@ export default function App() {
     try {
       await api.post('/auth/logout');
       setUser(null); setReservations([]); setView('catalog'); setNotice('You are signed out.');
-      setStatus(''); setReservationPage(1);
+      setStatus(''); setLendingSearch(''); setReservationPage(1);
       await refresh(null);
     } catch (e) { setError(errorText(e)); }
     finally { setBusy(false); }
@@ -124,7 +125,12 @@ export default function App() {
   const categories = [...new Set(items.map(item => item.category))].sort();
   const filteredItems = items.filter(item => item.name.toLowerCase().includes(search.trim().toLowerCase()) &&
     (!category || item.category === category) && (!availableOnly || item.available));
-  const filteredReservations = reservations.filter(record => !status || record.status === status);
+  const lendingTerm = lendingSearch.trim().toLowerCase();
+  const filteredReservations = reservations.filter(record =>
+    (!status || record.status === status) &&
+    (user?.role !== 'Staff' || !lendingTerm ||
+      [record.studentName, record.equipmentName, record.assetCode]
+        .some(value => value.toLowerCase().includes(lendingTerm))));
   const isCatalog = view === 'catalog';
   const total = isCatalog ? filteredItems.length : filteredReservations.length;
   const requestedPage = isCatalog ? catalogPage : reservationPage;
@@ -190,7 +196,11 @@ export default function App() {
           <div className="filters reservation-filters"><div><h2>{user?.role === 'Staff' ? 'Manage lending' : 'Your reservations'}</h2><p>Current loans and past activity, all in one place.</p></div>
             <label>Status<select value={status} onChange={e => { setStatus(e.target.value); setReservationPage(1); }}><option value="">All statuses</option>{Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
           </div>
-          {loading ? <p className="empty" role="status">Loading reservations…</p> : filteredReservations.length === 0 ? <div className="empty"><h3>{loadError ? 'Reservations could not be loaded' : 'No reservations here yet'}</h3><p>{loadError ? 'Use Refresh to try again.' : status ? 'Choose another status to see more activity.' : 'Reserve an available item from the equipment catalog.'}</p></div> :
+          {user?.role === 'Staff' && <div className="filters">
+            <label className="search">Search lending<input type="search" placeholder="Student name, equipment or asset code…" value={lendingSearch} onChange={e => { setLendingSearch(e.target.value); setReservationPage(1); }}/></label>
+            <span role="status">{loading ? 'Loading…' : `${filteredReservations.length} matching reservations`}</span>
+          </div>}
+          {loading ? <p className="empty" role="status">Loading reservations…</p> : filteredReservations.length === 0 ? <div className="empty"><h3>{loadError ? 'Reservations could not be loaded' : lendingTerm && user?.role === 'Staff' ? 'No matching reservations' : 'No reservations here yet'}</h3><p>{loadError ? 'Use Refresh to try again.' : lendingTerm && user?.role === 'Staff' ? 'Try another student, equipment name or asset code, or clear the search. Check the status filter too.' : status ? 'Choose another status to see more activity.' : 'Reserve an available item from the equipment catalog.'}</p></div> :
             <div className="reservation-list">{filteredReservations.slice(start, start + pageSize).map(record => <article className="reservation-card" key={record.id}>
               <div className="reservation-main"><div className="item-content"><p className="item-meta">#{record.id} / {record.assetCode}</p><h3>{record.equipmentName}</h3><p className="description">{user?.role === 'Staff' ? `${record.studentName} · ` : ''}{dateTime(record.createdUtc)}</p>
                 {record.status === 'Reserved' && <p className="description">Collect before {dateTime(record.pickupDeadlineUtc)}. Uncollected reservations expire automatically.</p>}

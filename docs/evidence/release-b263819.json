@@ -1,0 +1,40 @@
+{
+  "revision": "b2638199bd160e85b4b2e90332dead0fa40974f5",
+  "checkedAt": "2026-12-05T00:22:16.109604+00:00",
+  "checks": {
+    "login_Student1": true,
+    "login_Student2": true,
+    "login_Staff": true,
+    "catalog": true,
+    "enough_demo_capacity": true,
+    "reserve_1": true,
+    "deadline_72h_9": true,
+    "reserve_2": true,
+    "deadline_72h_10": true,
+    "fourth_active_rejected": true,
+    "other_student_denied": true,
+    "student_pickup_denied": true,
+    "staff_pickup": true,
+    "staff_return": true,
+    "persisted_three_event_history": true
+  },
+  "workflowReservationId": 9,
+  "expiration": "72-hour deadline verified; actual expiration covered by local/CI tests, not accelerated on production",
+  "result": "PASS",
+  "cleanup": {
+    "9": 200,
+    "10": 200
+  },
+  "ciRun": "https://github.com/Sjvr21/CELD-Group4/actions/runs/47453575044",
+  "ciTests": {
+    "sqlite": 39,
+    "postgres18.7": 39
+  },
+  "deploymentId": "dpl_9ti8ddbdtUDr7TbRR6VpGWdRUf9s",
+  "productionUrl": "https://celd-group4.vercel.app",
+  "productionAliasConfirmed": true,
+  "health": 200,
+  "readiness": 200,
+  "frontendPolicyTextVerified": true,
+  "witness": "agent-executed; new human acceptance not recorded"
+}
